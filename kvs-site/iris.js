@@ -3,6 +3,8 @@
    Settings on the script tag: data-links (which links use it), data-color, data-glow, data-speed (ms). */
 (()=>{
   const me=document.currentScript,ds=(me&&me.dataset)||{};
+  /* data-preview="on": only runs for someone who opened the site with ?iris-preview (turn off again with ?iris-preview=off) */
+  if(ds.preview==='on'){try{const q=new URLSearchParams(location.search);if(q.has('iris-preview'))q.get('iris-preview')==='off'?localStorage.removeItem('kv-iris-preview'):localStorage.setItem('kv-iris-preview','1');if(!localStorage.getItem('kv-iris-preview'))return}catch(e){return}}
   const SEL=ds.links||'.kv-hpanel a,.rl-item a',COL=ds.color||'#E8A6D6',GLOW=ds.glow||'#ED6A5E',MS=parseFloat(ds.speed)||650,KEY='kv-iris';
   const st=document.createElement('style');
   st.textContent='.kv-iris{position:fixed;z-index:2147483600;left:0;top:0;width:120px;height:108px;margin:-54px 0 0 -60px;pointer-events:none;transform:scale(0);transition:transform '+MS+'ms cubic-bezier(.7,0,.25,1);will-change:transform}'+
