@@ -28,7 +28,7 @@
     const h=make(e.clientX||innerWidth/2,e.clientY||innerHeight/2,0);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{h.style.transition='';h.style.transform='scale('+cover()+')'}));
     try{sessionStorage.setItem(KEY,JSON.stringify({t:Date.now()}))}catch(x){}
-    setTimeout(()=>{location.href=u.href},MS+30);
+    setTimeout(()=>{(window.kvIrisGo||(x=>{location.href=x}))(u.href)},MS+30);
   },true); /* runs first, so it replaces the reel's own opening */
   /* coming back with the browser's back button: clear any heart left over */
   addEventListener('pageshow',ev=>{if(ev.persisted){going=0;document.querySelectorAll('.kv-iris').forEach(x=>x.remove())}});
