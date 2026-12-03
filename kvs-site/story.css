@@ -9,7 +9,10 @@
 .kvs-t{position:absolute;left:24px;bottom:24px;padding:.45em .9em;border-radius:99px;background:#E8A6D6;color:#111;font-family:inherit;font-weight:600;font-size:13px;line-height:1;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:767px){.kvs-i img{object-fit:contain}.kvs-t{left:16px;bottom:16px;font-size:11px}}
 .kvs-g{position:absolute;z-index:3;pointer-events:none}
-.kvs-g svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--g,#E8A6D6);stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 30px var(--g,#E8A6D6)) drop-shadow(0 0 10px var(--g,#E8A6D6))}
+.kvs-g svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;fill:none;vector-effect:non-scaling-stroke}
+.kvs-g .kvs-gl{stroke:var(--g,#E8A6D6);stroke-width:2;filter:drop-shadow(0 0 30px var(--g,#E8A6D6)) drop-shadow(0 0 10px var(--g,#E8A6D6));opacity:.8}
+.kvs-g .kvs-ln{stroke:var(--g,#E8A6D6);stroke-width:1}
+.kvs-g path{vector-effect:non-scaling-stroke}
 .kvs-p{position:absolute;z-index:4;overflow:hidden;opacity:0}
 .kvs-p img{display:block;width:100%;height:100%;object-fit:cover}
 .kvs-sp{pointer-events:none}

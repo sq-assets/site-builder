@@ -31,7 +31,7 @@
     const imgs=list.map((it,i)=>{const w=document.createElement('div');w.className='kvs-i';const im=new Image();im.src=it.src;im.alt=it.title||'';im.decoding='async';if(i>1&&!FL)im.loading='lazy';if(FL)im.onerror=()=>{const j=imgs.indexOf(w);if(j>-1&&imgs.length>1){imgs.splice(j,1);w.remove()}};w.append(im);if(!FL&&ds.titles!=='off'&&it.title){const c=document.createElement('span');c.className='kvs-t';c.textContent=it.title;w.append(c)}E.append(w);return w});
     if(FL){E.classList.add('kvs-flash');let k=0;imgs.forEach((w,i)=>w.classList.toggle('on',!i));setInterval(()=>{if(!on||!vis)return;k%=imgs.length;imgs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on')},FL)}
     const P=document.createElement('div');P.className='kvs-p';const pi=new Image();pi.src=ds.photo||'';pi.alt=ds.photoAlt||'';P.append(pi);
-    const G=document.createElement('div');G.className='kvs-g';G.style.setProperty('--g',GLOW);G.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
+    const G=document.createElement('div');G.className='kvs-g';G.style.setProperty('--g',GLOW);G.innerHTML='<svg class="kvs-gl" viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg><svg class="kvs-ln" viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
     const sp=document.createElement('div');sp.className='kvs-sp';
     let on=false,mark=null,vis=false;
     let BR=null;
