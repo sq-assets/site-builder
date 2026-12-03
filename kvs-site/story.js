@@ -153,16 +153,13 @@
     ov.innerHTML='<div class="kvs-hl-p"><img alt="" src="'+src.replace(/"/g,'&quot;')+'"></div><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
     ov.style.setProperty('--g',glow);document.body.append(ov);const p=ov.firstChild,g=ov.lastChild;
     p.style.webkitMaskImage=p.style.maskImage=HEART;
-    const s0=Math.min(r.width,r.height/.9)*.98,far=Math.hypot(W,H)*3.2,t0=performance.now(),ez=x=>.5-.5*Math.cos(Math.PI*x);
-    const rcx=r.left+r.width/2,rcy=r.top+r.height/2;
-    const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),z=s0*Math.pow(far/s0,ez(q)),zh=z*.9;
-      /* the picture only grows as much as the heart needs, so you only ever see the heart's edge, never a square */
-      const kw=W>r.width?(z-r.width)/(W-r.width):1,kh=H>r.height?(zh-r.height)/(H-r.height):1,k=Math.max(0,Math.min(1,Math.max(kw,kh,ez(q)*.15)));
-      const bw=r.width+(W-r.width)*k,bh=r.height+(H-r.height)*k,cx=rcx+(W/2-rcx)*k,cy=rcy+(H/2-rcy)*k,bx=cx-bw/2,by=cy-bh/2;
-      p.style.left=bx+'px';p.style.top=by+'px';p.style.width=bw+'px';p.style.height=bh+'px';
-      const mx=bw/2-z/2,my=bh/2-zh*.5;
-      p.style.webkitMaskSize=p.style.maskSize=z+'px '+zh+'px';p.style.webkitMaskPosition=p.style.maskPosition=mx+'px '+my+'px';
-      g.style.cssText='left:'+(bx+mx)+'px;top:'+(by+my)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(z>W*1.3?0:z>W*.9?(W*1.3-z)/(W*.4):1);
+    /* the About page's opening view (your photo, full screen) shows through a heart that grows from the middle of your picture;
+       the picture itself doesn't move */
+    p.style.cssText+=';left:0;top:0;width:'+W+'px;height:'+H+'px';
+    const cx=r.left+r.width/2,cy=r.top+r.height/2,s0=8,far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2,t0=performance.now(),ez=x=>.5-.5*Math.cos(Math.PI*x);
+    const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),z=s0*Math.pow(far/s0,ez(q)),zh=z*.9,x=cx-z/2,y=cy-zh*.5;
+      p.style.webkitMaskSize=p.style.maskSize=z+'px '+zh+'px';p.style.webkitMaskPosition=p.style.maskPosition=x+'px '+y+'px';
+      g.style.cssText='left:'+x+'px;top:'+y+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(z>W*1.3?0:z>W*.9?(W*1.3-z)/(W*.4):1);
       if(q<1)requestAnimationFrame(step);else{p.style.webkitMaskImage=p.style.maskImage='none';location.href=a.href}};
     requestAnimationFrame(step);
   },true);
