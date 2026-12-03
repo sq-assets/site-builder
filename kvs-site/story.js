@@ -20,7 +20,7 @@
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   const edit=()=>document.body.classList.contains('sqs-edit-mode-active');
   const want=(ds.items||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
-  const load=async()=>{if(ds.images)return ds.images.split(',').map(u=>u.trim()).filter(Boolean).map(src=>({src,title:''}));let items=[];try{const j=await fetch((ds.from||'/effects-gallery').replace(/\/$/,'')+'?format=json').then(r=>r.json());items=(j.items||[]).filter(i=>i.assetUrl)}catch(e){}
+  const load=async()=>{const src=(innerWidth<768&&ds.imagesMobile)?ds.imagesMobile:ds.images;if(src)return src.split(',').map(u=>u.trim()).filter(Boolean).map(src=>({src,title:''}));let items=[];try{const j=await fetch((ds.from||'/effects-gallery').replace(/\/$/,'')+'?format=json').then(r=>r.json());items=(j.items||[]).filter(i=>i.assetUrl)}catch(e){}
     if(want.length)items=want.map(w=>items.find(i=>(i.title||'').trim().toLowerCase()===w)).filter(Boolean);return items.map(i=>({src:i.assetUrl,title:i.title}))};
   load().then(list=>{if(!list.length)return;
     const PH=!!ds.photo,FL=ds.flash?num(ds.flash,300):0,N=FL?1:list.length;
