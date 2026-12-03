@@ -31,3 +31,4 @@ body.sqs-edit-mode-active .kvs-l{display:none}
 @media(min-width:768px){.page-section.kvs-hold{position:-webkit-sticky!important;position:sticky!important;top:var(--kvs-hold-top,0px)}.page-section.kvs-cover{position:relative!important;z-index:7}}
 .kvs-drift{will-change:transform;position:relative;z-index:2}
 .kvs-pinsrc{overflow:visible!important}.kvs-pinsrc .content-wrapper,.kvs-pinsrc .fluid-engine{overflow:visible!important}
+#header.kv-title-light .header-title,#header.kv-title-light .header-title a,#header.kv-title-light .header-title-text a{color:#fff!important;transition:color .2s}

@@ -179,3 +179,24 @@
     requestAnimationFrame(step);
   },true);
 })();
+/* Other pages: the site title holds while the first (hero) section is on screen, then scrolls away.
+   Over a photo (the About arrival photo) the title turns white. */
+(()=>{
+  if(document.querySelector('.kv-story'))return;
+  const hd=document.querySelector('#header');if(!hd)return;
+  let st='',HH=0;
+  const first=()=>document.querySelector('#sections > .page-section, main .page-section, .page-section');
+  const run=()=>{
+    if(document.body.classList.contains('sqs-edit-mode-active')){if(st){hd.style.removeProperty('position');hd.style.removeProperty('top');st=''}hd.classList.remove('kv-title-light');return}
+    const f=first();if(!f)return;if(!HH)HH=hd.offsetHeight;
+    const end=f.getBoundingClientRect().bottom+scrollY-HH;
+    if(scrollY<end){if(st!=='f'){hd.style.setProperty('position','fixed','important');hd.style.top='0px';st='f'}}
+    else{const t=Math.max(0,end)+'px';if(st!=='a'||hd.style.top!==t){hd.style.setProperty('position','absolute','important');hd.style.top=t;st='a'}}
+    /* white title while a photo sits behind it */
+    const ti=hd.querySelector('.header-display-desktop .header-title, .header-title');const img=document.querySelector('.sh-img');let light=false;
+    if(ti&&img){const a=ti.getBoundingClientRect(),b=img.getBoundingClientRect();light=b.top<a.bottom&&b.bottom>a.top&&b.left<a.left+a.width/2&&b.right>a.left+a.width/2}
+    hd.classList.toggle('kv-title-light',light)};
+  let r=0;const go=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;run()})};
+  addEventListener('scroll',go,{passive:true});addEventListener('resize',()=>{HH=0;go()});addEventListener('load',go);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
