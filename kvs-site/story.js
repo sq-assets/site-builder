@@ -41,7 +41,19 @@
     const mob=()=>innerWidth<768;
     /* the next section: with a photo it sits beside it; without one it slides up over the gallery */
     /* data-pin-photo: the photo in the next section stays put while its text scrolls, until the section ends */
-    if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});if(best){best.classList.add('kvs-pinimg');B.classList.add('kvs-pinsec');B.style.setProperty('--kvs-pin-len',(num(ds.pinLength,.35)*100)+'vh');const setTop=()=>{const h=document.querySelector('#header');const hb=Math.max(0,h?h.getBoundingClientRect().bottom:0);const ph=best.offsetHeight;best.style.setProperty('--kvs-pin-top',Math.max(hb+num(ds.pinPhoto,24),(innerHeight-ph)/2+hb/2)+'px')};addEventListener('load',setTop);setTop();addEventListener('resize',setTop)}}
+    /* data-pin-photo: the photo in the next section holds in the middle of the screen for a short scroll (data-pin-length,
+       0.35 screens), then carries on up. No extra space: the section after slides over it instead of pushing it. Desktop only. */
+    if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});
+      const Cn=B.nextElementSibling;
+      if(best){let lim=null;const len=num(ds.pinLength,.35);
+        const measure=()=>{best.style.transform='';const br=B.getBoundingClientRect(),fr=best.getBoundingClientRect();lim={top:fr.top-br.top,h:fr.height}};
+        const hold=()=>{if(!lim||innerWidth<768||document.body.classList.contains('sqs-edit-mode-active')){best.style.transform='';return}
+          const H=innerHeight,br=B.getBoundingClientRect();if(br.bottom<-200||br.top>H)return;const h=document.querySelector('#header'),hb=Math.max(0,h?h.getBoundingClientRect().bottom:0);
+          const mid=Math.max(hb+num(ds.pinPhoto,24),(H-lim.h)/2+hb/2),nat=br.top+lim.top;
+          best.style.transform='translateY('+Math.min(H*len,Math.max(0,mid-nat)).toFixed(1)+'px)'};
+        best.classList.add('kvs-drift');B.classList.add('kvs-pinsrc');measure();
+        addEventListener('resize',()=>{measure();hold()});addEventListener('load',()=>{measure();hold()});
+        let hr=0;addEventListener('scroll',()=>{if(!hr)hr=requestAnimationFrame(()=>{hr=0;hold()})},{passive:true});hold()}}
     const C=B&&ds.pinCover!=null&&B.nextElementSibling&&B.nextElementSibling.matches('.page-section')?B.nextElementSibling:null;
     const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B);
       /* desktop: the Bea section holds still once its bottom reaches the screen, and the next section slides over it */
