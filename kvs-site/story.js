@@ -16,7 +16,7 @@
   const A=S.previousElementSibling&&S.previousElementSibling.matches('.page-section')?S.previousElementSibling:null;
   const B=S.nextElementSibling&&S.nextElementSibling.matches('.page-section')?S.nextElementSibling:null;
   const num=(v,d)=>{const n=parseFloat(v);return isNaN(n)?d:n},clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-  const EACH=num(ds.each,ds.flash?.8:2),REV=num(ds.reveal,.8),PHOTO=.4,R=num(ds.radius,30),GAP=24,GLOW=ds.glow||'#E8A6D6';
+  const EACH=num(ds.each,ds.flash?.8:2),REV=num(ds.reveal,1),PHOTO=.4,R=num(ds.radius,30),GAP=24,GLOW=ds.glow||'#E8A6D6';
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   const edit=()=>document.body.classList.contains('sqs-edit-mode-active');
   const want=(ds.items||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
@@ -44,13 +44,15 @@
     let HD=null;const head=()=>{HD=null;if(!ds.start||!A)return;const h=A.querySelector('h1,h2,h3');if(!h)return;const r=h.getBoundingClientRect(),l=L.getBoundingClientRect();HD={cx:r.left-l.left+r.width/2,cy:r.top-l.top+r.height/2,b:r.bottom-l.top}};
     const size=()=>{if(!on)return;head();const H=innerHeight;sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
     const hb=()=>{const h=document.querySelector('#header');return h&&/fixed|sticky/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0};
-    const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),t=-o.top/H;
+    let st=null,sraf=0;const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),tg=-o.top/H;
+      /* glide towards the scroll position so wheel steps don't jump */
+      if(st===null||Math.abs(tg-st)>3)st=tg;else st+=(tg-st)*.16;if(Math.abs(tg-st)>.0008){if(!sraf)sraf=requestAnimationFrame(()=>{sraf=0;paint()})}else st=tg;const t=st;
       /* hold the layer on screen (like sticky) until the Bea section has scrolled past */
       /* the layer is pinned with position:sticky (smooth, no lag) */
       /* 1-2: the heart grows from where the Code Block sat */
       const pr=clamp(t/REV),k=pr<.5?4*pr*pr*pr:1-Math.pow(-2*pr+2,3)/2;
       let cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190);if(HD){cx=HD.cx;cy=ds.start==='under'?HD.b+(ds.size?num(ds.size,0):(mob()?110:150))*.5+24:HD.cy;s0=ds.start==='under'?(ds.size?num(ds.size,150):(mob()?110:150)):num(ds.size,2)}const far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
-      const sz=s0+(far-s0)*k,hh=sz*.9,y=cy-hh*.46;
+      const kk=.5-.5*Math.cos(Math.PI*pr),sz=s0*Math.pow(far/s0,kk),hh=sz*.9,y=cy-hh*.46;
       if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
         G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.6?0:pr>.35?Math.max(0,1-(pr-.35)/.25):1)+(sz>W*1.6?';display:none':'')}
       else{E.style.webkitMaskImage=E.style.maskImage='none'}
