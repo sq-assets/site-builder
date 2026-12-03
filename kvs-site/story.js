@@ -6,14 +6,14 @@
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
    <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
-   Optional: data-side (right, or left: which half the photo settles in), data-each (screens per effect, 1), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off" */
+   Optional: data-side (right, or left: which half the photo settles in), data-each (screens of scrolling per effect, 2), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off" */
 (()=>{
   const m=document.querySelector('.kv-story');if(!m)return;
   const ds=m.dataset,S=m.closest('.page-section');if(!S)return;
   const A=S.previousElementSibling&&S.previousElementSibling.matches('.page-section')?S.previousElementSibling:null;
   const B=S.nextElementSibling&&S.nextElementSibling.matches('.page-section')?S.nextElementSibling:null;
   const num=(v,d)=>{const n=parseFloat(v);return isNaN(n)?d:n},clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-  const EACH=num(ds.each,1),REV=num(ds.reveal,1),PHOTO=.8,R=num(ds.radius,30),GAP=24,GLOW=ds.glow||'#E8A6D6';
+  const EACH=num(ds.each,2),REV=num(ds.reveal,1),PHOTO=.8,R=num(ds.radius,30),GAP=24,GLOW=ds.glow||'#E8A6D6';
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   const edit=()=>document.body.classList.contains('sqs-edit-mode-active');
   const want=(ds.items||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
@@ -50,11 +50,11 @@
       if(A)A.style.opacity=pr<1?1:0;
       /* 3: each effect holds, then shrinks away to reveal the next one underneath */
       const te=(t-REV)/EACH,ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-      imgs.forEach((w,i)=>{const q=ez(clamp((te-i-.45)/.55)),sc=1-q*.88;w.style.zIndex=N-i;
+      imgs.forEach((w,i)=>{const q=ez(clamp((te-i-.65)/.35)),sc=1-q*.88;w.style.zIndex=N-i;
         w.style.transform=q?'translateY('+(q*H*.22).toFixed(1)+'px) scale('+sc.toFixed(4)+')':'';w.style.borderRadius=q?(R/sc*q).toFixed(1)+'px':'';
         w.style.opacity=q>.7?(1-q)/.3:1;w.classList.toggle('kvs-min',q>0)});
       /* 4: your photo sits under the last effect, full screen */
-      const tp=t-REV-N*EACH,pin=te>N-.55?1:0;
+      const tp=t-REV-N*EACH,pin=te>N-.35?1:0;
       /* 5: then shrinks to the left half while the next section comes up */
       const sp1=clamp((tp-PHOTO)/1);const ks=sp1<.5?2*sp1*sp1:1-Math.pow(-2*sp1+2,2)/2;
       const top=hb()+GAP;let L1,T1,W1,H1;
