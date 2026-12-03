@@ -6,7 +6,7 @@
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
    <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
-   Optional: data-each (screens per effect, 1), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30) */
+   Optional: data-side (right, or left: which half the photo settles in), data-each (screens per effect, 1), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30) */
 (()=>{
   const m=document.querySelector('.kv-story');if(!m)return;
   const ds=m.dataset,S=m.closest('.page-section');if(!S)return;
@@ -56,7 +56,7 @@
       /* 5: then shrinks to the left half while the next section comes up */
       const sp1=clamp((tp-PHOTO)/1);const ks=sp1<.5?2*sp1*sp1:1-Math.pow(-2*sp1+2,2)/2;
       const top=hb()+GAP;let L1,T1,W1,H1;
-      if(mob()){W1=W-GAP*2;H1=Math.min(H*.55,H-top-GAP);L1=GAP;T1=top}else{W1=W/2-GAP*1.5;H1=H-top-GAP;L1=GAP;T1=top}
+      if(mob()){W1=W-GAP*2;H1=Math.min(H*.55,H-top-GAP);L1=GAP;T1=top}else{W1=W/2-GAP*1.5;H1=H-top-GAP;L1=(ds.side||'right')==='left'?GAP:W/2+GAP/2;T1=top}
       P.style.opacity=pin;P.style.left=(L1*ks)+'px';P.style.top=(T1*ks)+'px';P.style.width=(W+(W1-W)*ks)+'px';P.style.height=(H+(H1-H)*ks)+'px';P.style.borderRadius=(R*ks)+'px';
       E.style.opacity=tp>0?Math.max(0,1-pin):1;
       L.style.background=sp1>0||pin>=1?'transparent':'';
