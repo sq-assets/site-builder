@@ -44,13 +44,13 @@
     /* data-pin-photo: the photo in the next section holds in the middle of the screen for a short scroll (data-pin-length,
        0.35 screens), then carries on up. No extra space: the section after slides over it instead of pushing it. Desktop only. */
     if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});
-      const Cn=B.nextElementSibling;if(Cn&&Cn.matches('.page-section'))Cn.classList.add('kvs-over-photo');
-      if(best){let lim=null;const len=num(ds.pinLength,.35);
-        const measure=()=>{best.style.transform='';const br=B.getBoundingClientRect(),fr=best.getBoundingClientRect();lim={top:fr.top-br.top,h:fr.height}};
+      
+      if(best){let lim=null;const len=num(ds.pinLength,.2);
+        const measure=()=>{best.style.transform='';const br=B.getBoundingClientRect(),fr=best.getBoundingClientRect();lim={top:fr.top-br.top,h:fr.height,room:br.bottom-fr.bottom}};
         const hold=()=>{if(!lim||innerWidth<768||document.body.classList.contains('sqs-edit-mode-active')){best.style.transform='';return}
           const H=innerHeight,br=B.getBoundingClientRect();if(br.bottom<-200||br.top>H)return;const h=document.querySelector('#header'),hb=Math.max(0,h?h.getBoundingClientRect().bottom:0);
           const mid=Math.max(hb+num(ds.pinPhoto,24),(H-lim.h)/2+hb/2),nat=br.top+lim.top;
-          best.style.transform='translateY('+Math.min(H*len,Math.max(0,mid-nat)).toFixed(1)+'px)'};
+          best.style.transform='translateY('+Math.min(H*len,Math.max(0,lim.room-num(ds.pinPhoto,24)),Math.max(0,mid-nat)).toFixed(1)+'px)'};
         best.classList.add('kvs-drift');B.classList.add('kvs-pinsrc');measure();
         addEventListener('resize',()=>{measure();hold()});addEventListener('load',()=>{measure();hold()});
         let hr=0;addEventListener('scroll',()=>{if(!hr)hr=requestAnimationFrame(()=>{hr=0;hold()})},{passive:true});hold()}}
