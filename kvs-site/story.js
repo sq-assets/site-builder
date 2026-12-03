@@ -68,10 +68,10 @@
       /* the layer is pinned with position:sticky (smooth, no lag) */
       /* 1-2: the heart grows from where the Code Block sat */
       const pr=clamp(t/REV),k=pr<.5?4*pr*pr*pr:1-Math.pow(-2*pr+2,3)/2;
-      let cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190);if(HD){cx=HD.cx;cy=ds.start==='under'?HD.b+(ds.size?num(ds.size,0):(mob()?110:150))*.5+24:HD.cy;s0=ds.start==='under'?(ds.size?num(ds.size,150):(mob()?110:150)):num(ds.size,2)}const far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
-      const kk=.5-.5*Math.cos(Math.PI*pr),sz=s0*Math.pow(far/s0,kk),hh=sz*.9,y=cy-hh*.46;
+      let cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190);if(HD){/* same as the reviews heart: starts at data-heart-size % of the screen, just under the headline */s0=Math.min(W,H)*num(ds.heartSize,16)/100;cx=HD.cx;cy=HD.b+s0*.45+18}const far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
+      const sz=HD?s0+Math.pow(pr,2.6)*4.5*Math.max(W,H):s0*Math.pow(far/s0,.5-.5*Math.cos(Math.PI*pr)),hh=sz*.9,y=HD?cy-hh/2:cy-hh*.46;
       if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
-        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.5?0:sz>W*.9?(W*1.5-sz)/(W*.6):1)+(sz>W*1.5?';display:none':'')}
+        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:1'}
       else{E.style.webkitMaskImage=E.style.maskImage='none'}
       if(A)A.style.opacity=pr<1?1:0;
       /* 3: every next effect opens through a heart on top of the one before */
