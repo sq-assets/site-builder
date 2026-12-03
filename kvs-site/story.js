@@ -119,7 +119,7 @@
    its section (or data-heart-photo) into a heart that zooms out to fill the screen, then opens the page (About starts on that photo). */
 (()=>{
   const m=document.querySelector('.kv-story[data-heart-link]');if(!m)return;
-  const ds=m.dataset,to=ds.heartLink.replace(/\/$/,''),glow=ds.glow||'#E8A6D6',ms=parseFloat(ds.heartSpeed)||900;
+  const ds=m.dataset,to=ds.heartLink.replace(/\/$/,''),glow=ds.glow||'#E8A6D6',ms=parseFloat(ds.heartSpeed)||1200;
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   let ov=null;const clear=()=>{if(ov){ov.remove();ov=null}};addEventListener('pageshow',clear);
   const pick=a=>{const sec=a.closest('.page-section');if(!sec)return null;let best=null,ba=0;sec.querySelectorAll('img').forEach(i=>{const r=i.getBoundingClientRect(),ar=r.width*r.height;if(ar>ba&&r.width>40){ba=ar;best=i}});return best};
@@ -136,14 +136,16 @@
     ov.innerHTML='<div class="kvs-hl-p"><img alt="" src="'+src.replace(/"/g,'&quot;')+'"></div><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
     ov.style.setProperty('--g',glow);document.body.append(ov);const p=ov.firstChild,g=ov.lastChild;
     p.style.webkitMaskImage=p.style.maskImage=HEART;
-    const s0=Math.min(r.width,r.height/.9)*.92,far=Math.hypot(W,H)*3.2,t0=performance.now(),ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-    const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),k=ez(q);
-      /* the photo box goes from your picture's spot to the whole screen while the heart opens */
-      const bx=r.left*(1-k),by=r.top*(1-k),bw=r.width+(W-r.width)*k,bh=r.height+(H-r.height)*k;
-      p.style.cssText+=';left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px';
-      const z=s0+(far-s0)*Math.pow(k,1.6),zh=z*.9,mx=bw/2-z/2,my=bh/2-zh*.46;
+    const s0=Math.min(r.width,r.height/.9)*.98,far=Math.hypot(W,H)*3.2,t0=performance.now(),ez=x=>.5-.5*Math.cos(Math.PI*x);
+    const rcx=r.left+r.width/2,rcy=r.top+r.height/2;
+    const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),z=s0*Math.pow(far/s0,ez(q)),zh=z*.9;
+      /* the picture only grows as much as the heart needs, so you only ever see the heart's edge, never a square */
+      const kw=W>r.width?(z-r.width)/(W-r.width):1,kh=H>r.height?(zh-r.height)/(H-r.height):1,k=Math.max(0,Math.min(1,Math.max(kw,kh,ez(q)*.15)));
+      const bw=r.width+(W-r.width)*k,bh=r.height+(H-r.height)*k,cx=rcx+(W/2-rcx)*k,cy=rcy+(H/2-rcy)*k,bx=cx-bw/2,by=cy-bh/2;
+      p.style.left=bx+'px';p.style.top=by+'px';p.style.width=bw+'px';p.style.height=bh+'px';
+      const mx=bw/2-z/2,my=bh/2-zh*.5;
       p.style.webkitMaskSize=p.style.maskSize=z+'px '+zh+'px';p.style.webkitMaskPosition=p.style.maskPosition=mx+'px '+my+'px';
-      g.style.cssText='left:'+(bx+mx)+'px;top:'+(by+my)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(z>W*1.4?0:1);
+      g.style.cssText='left:'+(bx+mx)+'px;top:'+(by+my)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(z>W*1.3?0:z>W*.9?(W*1.3-z)/(W*.4):1);
       if(q<1)requestAnimationFrame(step);else{p.style.webkitMaskImage=p.style.maskImage='none';location.href=a.href}};
     requestAnimationFrame(step);
   },true);
