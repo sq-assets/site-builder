@@ -86,11 +86,15 @@
   let box=null,busy=false,open=false;
   const fix=root=>root.querySelectorAll('img').forEach(i=>{const d=i.getAttribute('data-src');if(d&&(!i.getAttribute('src')||i.src.startsWith('data:'))){i.src=d+(d.includes('?')?'':'?format=1500w')}i.loading='lazy';i.style.opacity=1});
   const build=async()=>{const h=await fetch(to+'?nc='+Date.now()).then(r=>r.text());const d=new DOMParser().parseFromString(h,'text/html');
-    const secs=[...(d.querySelector('#page')||d).querySelectorAll('.page-section')].slice(from,upto+1);
+    const secs=[...(d.querySelector('#page')||d).querySelectorAll('.page-section')].slice(from,upto+1).filter(x=>ds.dropAll!=null||!(x.querySelector('.user-items-list')||(x.querySelector('.sqs-block-code')&&!x.querySelector('.sqs-block-html,.sqs-block-image,.sqs-block-accordion'))));
     box=document.createElement('div');box.className='kvd';const inner=document.createElement('div');inner.className='kvd-in';
     secs.forEach(s=>{s.querySelectorAll('script').forEach(x=>x.remove());inner.append(document.importNode(s,true))});
     const c=document.createElement('button');c.type='button';c.className='kvd-close';c.textContent=ds.dropClose||'Close my story ↑';c.onclick=()=>toggle(false);inner.append(c);
-    box.append(inner);fix(box);return box};
+    box.append(inner);fix(box);
+    /* accordions (e.g. "What you can expect") open and close here too */
+    box.addEventListener('click',e=>{const b=e.target.closest('.accordion-item__click-target,[aria-expanded]');if(!b||!box.contains(b)||b.classList.contains('kvd-close'))return;const it=b.closest('.accordion-item');const dd=it&&it.querySelector('.accordion-item__dropdown');if(!dd)return;e.preventDefault();
+      const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);dd.classList.toggle('accordion-item__dropdown--open',on);it.classList.toggle('accordion-item--open',on);dd.style.height=on?'auto':'0px';dd.style.visibility=on?'visible':'';dd.style.opacity=on?1:''});
+    return box};
   const toggle=async(want,anchor)=>{if(busy)return;busy=true;
     try{if(!box){const sec=anchor&&anchor.closest('.page-section');if(!sec){busy=false;return}await build();const o=sec.closest('.kvs-o');(o||sec).after(box)}
       const go=want===undefined?!open:want;const H=box.firstChild.scrollHeight;
