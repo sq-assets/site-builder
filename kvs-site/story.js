@@ -44,7 +44,7 @@
     /* data-pin-photo: the photo in the next section holds in the middle of the screen for a short scroll (data-pin-length,
        0.35 screens), then carries on up. No extra space: the section after slides over it instead of pushing it. Desktop only. */
     if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});
-      const Cn=B.nextElementSibling;
+      const Cn=B.nextElementSibling;if(Cn&&Cn.matches('.page-section'))Cn.classList.add('kvs-over-photo');
       if(best){let lim=null;const len=num(ds.pinLength,.35);
         const measure=()=>{best.style.transform='';const br=B.getBoundingClientRect(),fr=best.getBoundingClientRect();lim={top:fr.top-br.top,h:fr.height}};
         const hold=()=>{if(!lim||innerWidth<768||document.body.classList.contains('sqs-edit-mode-active')){best.style.transform='';return}
