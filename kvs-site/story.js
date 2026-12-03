@@ -153,6 +153,14 @@
     ov.innerHTML='<div class="kvs-hl-p"><img alt="" src="'+src.replace(/"/g,'&quot;')+'"></div><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
     ov.style.setProperty('--g',glow);document.body.append(ov);const p=ov.firstChild,g=ov.lastChild;
     p.style.webkitMaskImage=p.style.maskImage=HEART;
+    if(ds.heartShape==='none'){
+      /* plain expand: your picture grows from where it sits to fill the screen, corners straightening as it goes */
+      p.style.webkitMaskImage=p.style.maskImage='none';g.style.display='none';
+      const rad=parseFloat(getComputedStyle(img||document.body).borderRadius)||20,t0=performance.now(),ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+      const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),k=ez(q);
+        p.style.left=(r.left*(1-k))+'px';p.style.top=(r.top*(1-k))+'px';p.style.width=(r.width+(W-r.width)*k)+'px';p.style.height=(r.height+(H-r.height)*k)+'px';p.style.borderRadius=(rad*(1-k))+'px';
+        if(q<1)requestAnimationFrame(step);else location.href=a.href};
+      requestAnimationFrame(step);return}
     /* the About page's opening view (your photo, full screen) shows through a heart that grows from the middle of your picture;
        the picture itself doesn't move */
     p.style.cssText+=';left:0;top:0;width:'+W+'px;height:'+H+'px';
