@@ -93,10 +93,17 @@
       E.style.opacity=qp>=1?0:1;
       L.style.background=sp1>0||pin>=1?'transparent':'';
     };
+    /* the site title holds at the top until the heart has filled the screen, then scrolls away (homepage only) */
+    const hdr=document.querySelector('#header');let hstate='';
+    const titleHold=()=>{if(!hdr)return;if(!on||edit()){if(hstate){hdr.style.removeProperty('position');hdr.style.removeProperty('top');hstate=''}return}
+      const endY=O.getBoundingClientRect().top+scrollY+REV*innerHeight;
+      if(scrollY<endY){if(hstate!=='f'){hdr.style.setProperty('position','fixed','important');hdr.style.top='0px';hstate='f'}}
+      else{const t=endY+'px';if(hstate!=='a'||hdr.style.top!==t){hdr.style.setProperty('position','absolute','important');hdr.style.top=t;hstate='a'}}};
+    addEventListener('scroll',titleHold,{passive:true});addEventListener('resize',titleHold);
     let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
     let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<160)return;lw=innerWidth;lh=innerHeight;if(on)place();size();paint()});
     new MutationObserver(()=>{edit()?teardown():setup()}).observe(document.body,{attributes:true,attributeFilter:['class']});
-    setup();addEventListener('load',()=>{if(on){head();paint()}});if(document.fonts)document.fonts.ready.then(()=>{if(on){head();paint()}});
+    setup();titleHold();addEventListener('load',()=>{if(on){head();paint()}});if(document.fonts)document.fonts.ready.then(()=>{if(on){head();paint()}});
   });
 })();
 /* Drop-down About: on the page with the story, a link to data-drop (e.g. /about) in the page content opens that page's
