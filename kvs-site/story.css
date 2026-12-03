@@ -14,3 +14,4 @@
 .kvs-sp{pointer-events:none}
 .page-section.kvs-hidden{display:none!important}
 body.sqs-edit-mode-active .kvs-l{display:none}
+.kvs-flash .kvs-i{opacity:0!important}.kvs-flash .kvs-i.on{opacity:1!important}.kvs-flash .kvs-i img{object-fit:cover!important}

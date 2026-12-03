@@ -6,7 +6,8 @@
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
    <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
-   Optional: data-side (right, or left: which half the photo settles in), data-each (screens of scrolling per effect, 2), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off" */
+   Optional: data-side (right, or left: which half the photo settles in), data-each (screens of scrolling per effect, 2), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off"
+   Flashing gallery instead: data-flash="300" (speed in ms) with data-images="link, link, ..." (or data-from a blog) */
 (()=>{
   const m=document.querySelector('.kv-story');if(!m)return;
   const ds=m.dataset,S=m.closest('.page-section');if(!S)return;
@@ -17,19 +18,20 @@
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   const edit=()=>document.body.classList.contains('sqs-edit-mode-active');
   const want=(ds.items||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
-  const load=async()=>{let items=[];try{const j=await fetch((ds.from||'/effects-gallery').replace(/\/$/,'')+'?format=json').then(r=>r.json());items=(j.items||[]).filter(i=>i.assetUrl)}catch(e){}
+  const load=async()=>{if(ds.images)return ds.images.split(',').map(u=>u.trim()).filter(Boolean).map(src=>({src,title:''}));let items=[];try{const j=await fetch((ds.from||'/effects-gallery').replace(/\/$/,'')+'?format=json').then(r=>r.json());items=(j.items||[]).filter(i=>i.assetUrl)}catch(e){}
     if(want.length)items=want.map(w=>items.find(i=>(i.title||'').trim().toLowerCase()===w)).filter(Boolean);return items.map(i=>({src:i.assetUrl,title:i.title}))};
   load().then(list=>{if(!list.length)return;
-    const N=list.length;
+    const FL=ds.flash?num(ds.flash,300):0,N=FL?1:list.length;
     /* the layer that holds still on screen: headline underneath, effects through the heart, then the photo */
     const O=document.createElement('div');O.className='kvs-o';
     const L=document.createElement('div');L.className='kvs-l';
     const E=document.createElement('div');E.className='kvs-e';
-    const imgs=list.map((it,i)=>{const w=document.createElement('div');w.className='kvs-i';const im=new Image();im.src=it.src;im.alt=it.title||'';im.decoding='async';if(i>1)im.loading='lazy';w.append(im);if(ds.titles!=='off'&&it.title){const c=document.createElement('span');c.className='kvs-t';c.textContent=it.title;w.append(c)}E.append(w);return w});
+    const imgs=list.map((it,i)=>{const w=document.createElement('div');w.className='kvs-i';const im=new Image();im.src=it.src;im.alt=it.title||'';im.decoding='async';if(i>1&&!FL)im.loading='lazy';w.append(im);if(!FL&&ds.titles!=='off'&&it.title){const c=document.createElement('span');c.className='kvs-t';c.textContent=it.title;w.append(c)}E.append(w);return w});
+    if(FL){E.classList.add('kvs-flash');let k=0;imgs.forEach((w,i)=>w.classList.toggle('on',!i));setInterval(()=>{if(!on||!vis)return;imgs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on')},FL)}
     const P=document.createElement('div');P.className='kvs-p';const pi=new Image();pi.src=ds.photo||'';pi.alt=ds.photoAlt||'';P.append(pi);
     const G=document.createElement('div');G.className='kvs-g';G.style.setProperty('--g',GLOW);G.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
     const sp=document.createElement('div');sp.className='kvs-sp';
-    let on=false,mark=null;
+    let on=false,mark=null,vis=false;
     let BR=null;
     const setup=()=>{if(on||edit())return;on=true;{const hb=m.closest('.fe-block')||m,r=hb.getBoundingClientRect(),sr=S.getBoundingClientRect();BR=r.width>0?{cx:r.left+r.width/2,cy:r.top-sr.top+r.height/2,s:Math.max(60,Math.min(r.width,r.height/.9))}:null}mark=document.createComment('kv-story');S.before(mark);
       S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);if(B)O.append(B);mark.after(O);size();paint()};
@@ -55,7 +57,7 @@
         el.style.webkitMaskImage=el.style.maskImage=HEART;el.style.webkitMaskRepeat=el.style.maskRepeat='no-repeat';el.style.webkitMaskSize=el.style.maskSize=z+'px '+zh+'px';el.style.webkitMaskPosition=el.style.maskPosition=(hcx-z/2)+'px '+(hcy-zh*.46)+'px';
         G.style.cssText='z-index:6;left:'+(hcx-z/2)+'px;top:'+(hcy-zh*.46)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(q>.8?(1-q)/.2:1)};
       let gUsed=pr<1;
-      imgs.forEach((w,i)=>{w.style.zIndex=i+1;if(!i){w.style.opacity=1;return}const q=clamp((te-i+O0)/O0);w.style.opacity=q>0?1:0;mask(w,q);if(q>0&&q<1)gUsed=true});
+      vis=pr>0&&te<N;if(!FL)imgs.forEach((w,i)=>{w.style.zIndex=i+1;if(!i){w.style.opacity=1;return}const q=clamp((te-i+O0)/O0);w.style.opacity=q>0?1:0;mask(w,q);if(q>0&&q<1)gUsed=true});
       /* 4: your photo opens through the last heart */
       const tp=t-REV-N*EACH,qp=clamp((te-N+O0)/O0),pin=qp>0?1:0;mask(P,qp);if(qp>0&&qp<1)gUsed=true;
       if(!gUsed)G.style.opacity=0;
