@@ -40,6 +40,8 @@
     const teardown=()=>{if(!on)return;on=false;if(B)B.classList.remove('kvs-over');if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);O.remove();mark.remove()};
     const mob=()=>innerWidth<768;
     /* the next section: with a photo it sits beside it; without one it slides up over the gallery */
+    /* data-pin-photo: the photo in the next section stays put while its text scrolls, until the section ends */
+    if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height;if(ar>ba){ba=ar;best=fb}});if(best){best.classList.add('kvs-pinimg');const setTop=()=>{const h=document.querySelector('#header');const hb=h?h.getBoundingClientRect().bottom:0;best.style.setProperty('--kvs-pin-top',Math.max(0,hb)+num(ds.pinPhoto,24)+'px')};setTop();addEventListener('resize',setTop)}}
     const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B)};
     let HD=null;const head=()=>{HD=null;if(!ds.start||!A)return;const h=A.querySelector('h1,h2,h3');if(!h)return;const r=h.getBoundingClientRect(),l=L.getBoundingClientRect();HD={cx:r.left-l.left+r.width/2,cy:r.top-l.top+r.height/2,b:r.bottom-l.top}};
     const size=()=>{if(!on)return;head();const H=innerHeight;sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
