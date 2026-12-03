@@ -34,20 +34,20 @@
     let on=false,mark=null,vis=false;
     let BR=null;
     const setup=()=>{if(on||edit())return;on=true;{const hb=m.closest('.fe-block')||m,r=hb.getBoundingClientRect(),sr=S.getBoundingClientRect();BR=r.width>0?{cx:r.left+r.width/2,cy:r.top-sr.top+r.height/2,s:Math.max(60,Math.min(r.width,r.height/.9))}:null}mark=document.createComment('kv-story');S.before(mark);
-      S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);if(B)O.append(B);mark.after(O);size();paint()};
+      S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);mark.after(O);if(B){mob()?O.after(B):O.append(B)}size();paint()};
     const teardown=()=>{if(!on)return;on=false;if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);O.remove();mark.remove()};
     const mob=()=>innerWidth<768;
-    const size=()=>{if(!on)return;const H=innerHeight;sp.style.height=(H*(REV+N*EACH+PHOTO+1))+'px'};
+    const size=()=>{if(!on)return;const H=innerHeight;sp.style.height=(H*(REV+N*EACH+PHOTO))+'px'};
     const hb=()=>{const h=document.querySelector('#header');return h&&/fixed|sticky/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0};
     const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),t=-o.top/H;
       /* hold the layer on screen (like sticky) until the Bea section has scrolled past */
-      const endHold=mob()?sp.offsetHeight-H:O.offsetHeight-H;L.style.transform='translateY('+clamp(-o.top,0,Math.max(0,endHold)).toFixed(1)+'px)';
+      /* the layer is pinned with position:sticky (smooth, no lag) */
       /* 1-2: the heart grows from where the Code Block sat */
       const pr=clamp(t/REV),k=pr<.5?4*pr*pr*pr:1-Math.pow(-2*pr+2,3)/2;
       const cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190),far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
       const sz=s0+(far-s0)*k,hh=sz*.9,y=cy-hh*.46;
       if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
-        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(pr>.8?(1-pr)/.2:1)}
+        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.6?0:pr>.35?Math.max(0,1-(pr-.35)/.25):1)+(sz>W*1.6?';display:none':'')}
       else{E.style.webkitMaskImage=E.style.maskImage='none'}
       if(A)A.style.opacity=pr<1?1:0;
       /* 3: every next effect opens through a heart on top of the one before */
@@ -55,7 +55,7 @@
       const big=Math.max(Math.hypot(W,H))*3.2,hcx=W/2,hcy=H*.55,s1=mob()?120:170;
       const mask=(el,q)=>{if(q<=0||q>=1){el.style.webkitMaskImage=el.style.maskImage='none';return}const z=s1+(big-s1)*ez(q),zh=z*.9;
         el.style.webkitMaskImage=el.style.maskImage=HEART;el.style.webkitMaskRepeat=el.style.maskRepeat='no-repeat';el.style.webkitMaskSize=el.style.maskSize=z+'px '+zh+'px';el.style.webkitMaskPosition=el.style.maskPosition=(hcx-z/2)+'px '+(hcy-zh*.46)+'px';
-        G.style.cssText='z-index:6;left:'+(hcx-z/2)+'px;top:'+(hcy-zh*.46)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(q>.8?(1-q)/.2:1)};
+        const go=z>W*1.6?0:q>.35?Math.max(0,1-(q-.35)/.25):1;G.style.cssText='z-index:6;left:'+(hcx-z/2)+'px;top:'+(hcy-zh*.46)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+go+(go?'':';display:none')};
       let gUsed=pr<1;
       vis=pr>0&&te<N;if(!FL)imgs.forEach((w,i)=>{w.style.zIndex=i+1;if(!i){w.style.opacity=1;return}const q=clamp((te-i+O0)/O0);w.style.opacity=q>0?1:0;mask(w,q);if(q>0&&q<1)gUsed=true});
       /* 4: your photo opens through the last heart */
@@ -70,7 +70,7 @@
       L.style.background=sp1>0||pin>=1?'transparent':'';
     };
     let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
-    addEventListener('resize',()=>{size();paint()});
+    let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<160)return;lw=innerWidth;lh=innerHeight;if(on&&B){mob()?O.after(B):O.append(B)}size();paint()});
     new MutationObserver(()=>{edit()?teardown():setup()}).observe(document.body,{attributes:true,attributeFilter:['class']});
     setup();
   });

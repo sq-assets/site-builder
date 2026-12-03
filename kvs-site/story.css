@@ -1,6 +1,7 @@
 /* Kill Vanilla Studio scroll story (see story.js) */
-.kvs-o{position:relative}
-.kvs-l{position:absolute;left:0;top:0;width:100%;height:100vh;z-index:5;overflow:hidden;pointer-events:none;background:#F8F7F6;will-change:transform}
+.kvs-o{position:relative;overflow:visible!important}
+.kvs-o~.page-section,.kvs-o>.page-section{position:relative}
+.kvs-l{position:-webkit-sticky;position:sticky;top:0;width:100%;height:100vh;z-index:5;overflow:hidden;pointer-events:none;background:#F8F7F6;transform:translateZ(0)}
 .kvs-l>.kvs-a{position:absolute!important;inset:0;min-height:100vh!important;z-index:1}
 .kvs-e{position:absolute;inset:0;z-index:2;background:#F8F7F6;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .kvs-i{position:absolute;inset:0;overflow:hidden;background:#F8F7F6}
