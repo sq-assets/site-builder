@@ -1,7 +1,7 @@
 /* Kill Vanilla Studio scroll story (homepage):
    1. the section above (your headline) fills the screen with a small glowing heart (placed where the Code Block sits)
    2. scrolling grows the heart until your first effect fills the screen
-   3. each effect shrinks away (like minimising a window) to reveal the next one underneath, with its title
+   3. every next effect (and finally your photo) opens through a glowing heart on top of the last, with its title
    4. your photo fills the screen
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
@@ -46,21 +46,25 @@
       const sz=s0+(far-s0)*k,hh=sz*.9,y=cy-hh*.46;
       if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
         G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(pr>.8?(1-pr)/.2:1)}
-      else{E.style.webkitMaskImage=E.style.maskImage='none';G.style.opacity=0}
+      else{E.style.webkitMaskImage=E.style.maskImage='none'}
       if(A)A.style.opacity=pr<1?1:0;
-      /* 3: each effect holds, then shrinks away to reveal the next one underneath */
-      const te=(t-REV)/EACH,ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-      imgs.forEach((w,i)=>{const q=ez(clamp((te-i-.65)/.35)),sc=1-q*.88;w.style.zIndex=N-i;
-        w.style.transform=q?'translateY('+(q*H*.22).toFixed(1)+'px) scale('+sc.toFixed(4)+')':'';w.style.borderRadius=q?(R/sc*q).toFixed(1)+'px':'';
-        w.style.opacity=q>.7?(1-q)/.3:1;w.classList.toggle('kvs-min',q>0)});
-      /* 4: your photo sits under the last effect, full screen */
-      const tp=t-REV-N*EACH,pin=te>N-.35?1:0;
+      /* 3: every next effect opens through a heart on top of the one before */
+      const te=(t-REV)/EACH,ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,O0=.45;
+      const big=Math.max(Math.hypot(W,H))*3.2,hcx=W/2,hcy=H*.55,s1=mob()?120:170;
+      const mask=(el,q)=>{if(q<=0||q>=1){el.style.webkitMaskImage=el.style.maskImage='none';return}const z=s1+(big-s1)*ez(q),zh=z*.9;
+        el.style.webkitMaskImage=el.style.maskImage=HEART;el.style.webkitMaskRepeat=el.style.maskRepeat='no-repeat';el.style.webkitMaskSize=el.style.maskSize=z+'px '+zh+'px';el.style.webkitMaskPosition=el.style.maskPosition=(hcx-z/2)+'px '+(hcy-zh*.46)+'px';
+        G.style.cssText='z-index:6;left:'+(hcx-z/2)+'px;top:'+(hcy-zh*.46)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(q>.8?(1-q)/.2:1)};
+      let gUsed=pr<1;
+      imgs.forEach((w,i)=>{w.style.zIndex=i+1;if(!i){w.style.opacity=1;return}const q=clamp((te-i+O0)/O0);w.style.opacity=q>0?1:0;mask(w,q);if(q>0&&q<1)gUsed=true});
+      /* 4: your photo opens through the last heart */
+      const tp=t-REV-N*EACH,qp=clamp((te-N+O0)/O0),pin=qp>0?1:0;mask(P,qp);if(qp>0&&qp<1)gUsed=true;
+      if(!gUsed)G.style.opacity=0;
       /* 5: then shrinks to the left half while the next section comes up */
       const sp1=clamp((tp-PHOTO)/1);const ks=sp1<.5?2*sp1*sp1:1-Math.pow(-2*sp1+2,2)/2;
       const top=hb()+GAP;let L1,T1,W1,H1;
       if(mob()){W1=W-GAP*2;H1=Math.min(H*.55,H-top-GAP);L1=GAP;T1=top}else{W1=W/2-GAP*1.5;H1=H-top-GAP;L1=(ds.side||'right')==='left'?GAP:W/2+GAP/2;T1=top}
       P.style.opacity=pin;P.style.left=(L1*ks)+'px';P.style.top=(T1*ks)+'px';P.style.width=(W+(W1-W)*ks)+'px';P.style.height=(H+(H1-H)*ks)+'px';P.style.borderRadius=(R*ks)+'px';
-      E.style.opacity=tp>0?0:1;E.style.background=pin?'transparent':'';E.style.zIndex=pin&&tp<=0?5:'';
+      E.style.opacity=qp>=1?0:1;
       L.style.background=sp1>0||pin>=1?'transparent':'';
     };
     let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
