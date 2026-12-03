@@ -6,6 +6,7 @@
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
    <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
+   No data-photo: the next section simply slides up over the gallery.
    Optional: data-side (right, or left: which half the photo settles in), data-each (screens of scrolling per effect, 2), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off"
    Flashing gallery instead: data-flash="300" (speed in ms) with data-images="link, link, ..." (or data-from a blog) */
 (()=>{
@@ -21,7 +22,7 @@
   const load=async()=>{if(ds.images)return ds.images.split(',').map(u=>u.trim()).filter(Boolean).map(src=>({src,title:''}));let items=[];try{const j=await fetch((ds.from||'/effects-gallery').replace(/\/$/,'')+'?format=json').then(r=>r.json());items=(j.items||[]).filter(i=>i.assetUrl)}catch(e){}
     if(want.length)items=want.map(w=>items.find(i=>(i.title||'').trim().toLowerCase()===w)).filter(Boolean);return items.map(i=>({src:i.assetUrl,title:i.title}))};
   load().then(list=>{if(!list.length)return;
-    const FL=ds.flash?num(ds.flash,300):0,N=FL?1:list.length;
+    const PH=!!ds.photo,FL=ds.flash?num(ds.flash,300):0,N=FL?1:list.length;
     /* the layer that holds still on screen: headline underneath, effects through the heart, then the photo */
     const O=document.createElement('div');O.className='kvs-o';
     const L=document.createElement('div');L.className='kvs-l';
@@ -34,10 +35,12 @@
     let on=false,mark=null,vis=false;
     let BR=null;
     const setup=()=>{if(on||edit())return;on=true;{const hb=m.closest('.fe-block')||m,r=hb.getBoundingClientRect(),sr=S.getBoundingClientRect();BR=r.width>0?{cx:r.left+r.width/2,cy:r.top-sr.top+r.height/2,s:Math.max(60,Math.min(r.width,r.height/.9))}:null}mark=document.createComment('kv-story');S.before(mark);
-      S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);mark.after(O);if(B){mob()?O.after(B):O.append(B)}size();paint()};
-    const teardown=()=>{if(!on)return;on=false;if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);O.remove();mark.remove()};
+      S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);mark.after(O);place();size();paint()};
+    const teardown=()=>{if(!on)return;on=false;if(B)B.classList.remove('kvs-over');if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);O.remove();mark.remove()};
     const mob=()=>innerWidth<768;
-    const size=()=>{if(!on)return;const H=innerHeight;sp.style.height=(H*(REV+N*EACH+PHOTO))+'px'};
+    /* the next section: with a photo it sits beside it; without one it slides up over the gallery */
+    const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B)};
+    const size=()=>{if(!on)return;const H=innerHeight;sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
     const hb=()=>{const h=document.querySelector('#header');return h&&/fixed|sticky/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0};
     const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),t=-o.top/H;
       /* hold the layer on screen (like sticky) until the Bea section has scrolled past */
@@ -57,9 +60,9 @@
         el.style.webkitMaskImage=el.style.maskImage=HEART;el.style.webkitMaskRepeat=el.style.maskRepeat='no-repeat';el.style.webkitMaskSize=el.style.maskSize=z+'px '+zh+'px';el.style.webkitMaskPosition=el.style.maskPosition=(hcx-z/2)+'px '+(hcy-zh*.46)+'px';
         const go=z>W*1.6?0:q>.35?Math.max(0,1-(q-.35)/.25):1;G.style.cssText='z-index:6;left:'+(hcx-z/2)+'px;top:'+(hcy-zh*.46)+'px;width:'+z+'px;height:'+zh+'px;opacity:'+go+(go?'':';display:none')};
       let gUsed=pr<1;
-      vis=pr>0&&te<N;if(!FL)imgs.forEach((w,i)=>{w.style.zIndex=i+1;if(!i){w.style.opacity=1;return}const q=clamp((te-i+O0)/O0);w.style.opacity=q>0?1:0;mask(w,q);if(q>0&&q<1)gUsed=true});
+      vis=pr>0&&(PH?te<N:true);if(!FL)imgs.forEach((w,i)=>{w.style.zIndex=i+1;if(!i){w.style.opacity=1;return}const q=clamp((te-i+O0)/O0);w.style.opacity=q>0?1:0;mask(w,q);if(q>0&&q<1)gUsed=true});
       /* 4: your photo opens through the last heart */
-      const tp=t-REV-N*EACH,qp=clamp((te-N+O0)/O0),pin=qp>0?1:0;mask(P,qp);if(qp>0&&qp<1)gUsed=true;
+      const tp=t-REV-N*EACH,qp=PH?clamp((te-N+O0)/O0):0,pin=qp>0?1:0;mask(P,qp);if(qp>0&&qp<1)gUsed=true;
       if(!gUsed)G.style.opacity=0;
       /* 5: then shrinks to the left half while the next section comes up */
       const sp1=clamp((tp-PHOTO)/1);const ks=sp1<.5?2*sp1*sp1:1-Math.pow(-2*sp1+2,2)/2;
@@ -70,7 +73,7 @@
       L.style.background=sp1>0||pin>=1?'transparent':'';
     };
     let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
-    let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<160)return;lw=innerWidth;lh=innerHeight;if(on&&B){mob()?O.after(B):O.append(B)}size();paint()});
+    let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<160)return;lw=innerWidth;lh=innerHeight;if(on)place();size();paint()});
     new MutationObserver(()=>{edit()?teardown():setup()}).observe(document.body,{attributes:true,attributeFilter:['class']});
     setup();
   });
