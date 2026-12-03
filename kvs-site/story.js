@@ -41,7 +41,18 @@
     const mob=()=>innerWidth<768;
     /* the next section: with a photo it sits beside it; without one it slides up over the gallery */
     /* data-pin-photo: the photo in the next section stays put while its text scrolls, until the section ends */
-    if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});if(best){best.classList.add('kvs-pinimg');if(num(ds.pinLength,0)>0){B.classList.add('kvs-pinsec');B.style.setProperty('--kvs-pin-len',(num(ds.pinLength,0)*100)+'vh')}const setTop=()=>{const h=document.querySelector('#header');const hb=Math.max(0,h?h.getBoundingClientRect().bottom:0);const ph=best.offsetHeight;best.style.setProperty('--kvs-pin-top',Math.max(hb+num(ds.pinPhoto,24),(innerHeight-ph)/2+hb/2)+'px')};addEventListener('load',setTop);setTop();addEventListener('resize',setTop)}}
+    /* data-pin-photo: the photo in the next section drifts up slower than the text (feels like it hangs in the middle),
+       using only the empty space inside its section so it never touches the section below. Desktop only. */
+    if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});
+      if(best){const gap=num(ds.pinPhoto,24);let lim=null;
+        const measure=()=>{best.style.transform='';const br=B.getBoundingClientRect(),fr=best.getBoundingClientRect();lim={top:fr.top-br.top,h:fr.height,bh:br.height}};
+        const drift=()=>{if(!lim||innerWidth<768||document.body.classList.contains('sqs-edit-mode-active')){best.style.transform='';return}
+          const br=B.getBoundingClientRect(),H=innerHeight;if(br.bottom<-50||br.top>H+50)return;
+          const up=Math.max(0,lim.top-gap),down=Math.max(0,lim.bh-lim.top-lim.h-gap);
+          /* 0 when the section's top meets the screen's bottom, 1 when its bottom leaves the top */
+          const p=Math.min(1,Math.max(0,(H-br.top)/(H+lim.bh)));best.style.transform='translateY('+(-up+(up+down)*p).toFixed(1)+'px)'};
+        best.classList.add('kvs-drift');measure();addEventListener('resize',()=>{measure();drift()});addEventListener('load',()=>{measure();drift()});
+        let dr=0;addEventListener('scroll',()=>{if(!dr)dr=requestAnimationFrame(()=>{dr=0;drift()})},{passive:true});drift()}}
     const C=B&&ds.pinCover!=null&&B.nextElementSibling&&B.nextElementSibling.matches('.page-section')?B.nextElementSibling:null;
     const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B);
       /* desktop: the Bea section holds still once its bottom reaches the screen, and the next section slides over it */
