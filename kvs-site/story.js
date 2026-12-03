@@ -6,6 +6,7 @@
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
    <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
+   data-start="heading": the heart grows from a pinpoint in the middle of the headline; data-start="under": it starts just under the headline.
    No data-photo: the next section simply slides up over the gallery.
    Optional: data-side (right, or left: which half the photo settles in), data-each (screens of scrolling per effect, 2), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off"
    Flashing gallery instead: data-flash="300" (speed in ms) with data-images="link, link, ..." (or data-from a blog) */
@@ -40,14 +41,15 @@
     const mob=()=>innerWidth<768;
     /* the next section: with a photo it sits beside it; without one it slides up over the gallery */
     const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B)};
-    const size=()=>{if(!on)return;const H=innerHeight;sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
+    let HD=null;const head=()=>{HD=null;if(!ds.start||!A)return;const h=A.querySelector('h1,h2,h3');if(!h)return;const r=h.getBoundingClientRect(),l=L.getBoundingClientRect();HD={cx:r.left-l.left+r.width/2,cy:r.top-l.top+r.height/2,b:r.bottom-l.top}};
+    const size=()=>{if(!on)return;head();const H=innerHeight;sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
     const hb=()=>{const h=document.querySelector('#header');return h&&/fixed|sticky/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0};
     const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),t=-o.top/H;
       /* hold the layer on screen (like sticky) until the Bea section has scrolled past */
       /* the layer is pinned with position:sticky (smooth, no lag) */
       /* 1-2: the heart grows from where the Code Block sat */
       const pr=clamp(t/REV),k=pr<.5?4*pr*pr*pr:1-Math.pow(-2*pr+2,3)/2;
-      const cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190),far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
+      let cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190);if(HD){cx=HD.cx;cy=ds.start==='under'?HD.b+(ds.size?num(ds.size,0):(mob()?110:150))*.5+24:HD.cy;s0=ds.start==='under'?(ds.size?num(ds.size,150):(mob()?110:150)):num(ds.size,2)}const far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
       const sz=s0+(far-s0)*k,hh=sz*.9,y=cy-hh*.46;
       if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
         G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.6?0:pr>.35?Math.max(0,1-(pr-.35)/.25):1)+(sz>W*1.6?';display:none':'')}
@@ -75,7 +77,7 @@
     let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
     let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<160)return;lw=innerWidth;lh=innerHeight;if(on)place();size();paint()});
     new MutationObserver(()=>{edit()?teardown():setup()}).observe(document.body,{attributes:true,attributeFilter:['class']});
-    setup();
+    setup();addEventListener('load',()=>{if(on){head();paint()}});if(document.fonts)document.fonts.ready.then(()=>{if(on){head();paint()}});
   });
 })();
 /* Drop-down About: on the page with the story, a link to data-drop (e.g. /about) in the page content opens that page's
