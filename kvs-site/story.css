@@ -29,3 +29,4 @@ body.sqs-edit-mode-active .kvs-l{display:none}
 body.sqs-edit-mode-active .kvs-pinimg{position:relative!important;top:auto}
 @media(min-width:768px){.kvs-pinsec .fluid-engine::after{content:'';display:block;grid-column:1/-1;grid-row:-1/span 1;height:var(--kvs-pin-len,60vh)}.kvs-pinsec .fluid-engine{align-content:start}}
 body.sqs-edit-mode-active .kvs-pinsec .fluid-engine::after{display:none}
+@media(min-width:768px){.page-section.kvs-hold{position:-webkit-sticky!important;position:sticky!important;top:var(--kvs-hold-top,0px)}.page-section.kvs-cover{position:relative!important;z-index:7}}

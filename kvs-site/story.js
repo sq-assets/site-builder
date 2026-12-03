@@ -37,14 +37,17 @@
     let BR=null;
     const setup=()=>{if(on||edit())return;on=true;{const hb=m.closest('.fe-block')||m,r=hb.getBoundingClientRect(),sr=S.getBoundingClientRect();BR=r.width>0?{cx:r.left+r.width/2,cy:r.top-sr.top+r.height/2,s:Math.max(60,Math.min(r.width,r.height/.9))}:null}mark=document.createComment('kv-story');S.before(mark);
       S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);mark.after(O);place();size();paint()};
-    const teardown=()=>{if(!on)return;on=false;if(B)B.classList.remove('kvs-over');if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);O.remove();mark.remove()};
+    const teardown=()=>{if(!on)return;on=false;if(B)B.classList.remove('kvs-over','kvs-hold');if(C)C.classList.remove('kvs-cover');if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);if(C&&B)B.after(C);O.remove();mark.remove()};
     const mob=()=>innerWidth<768;
     /* the next section: with a photo it sits beside it; without one it slides up over the gallery */
     /* data-pin-photo: the photo in the next section stays put while its text scrolls, until the section ends */
     if(B&&ds.pinPhoto!=null){let best=null,ba=0;B.querySelectorAll('.fe-block').forEach(fb=>{const i=fb.querySelector('img');if(!i)return;const r=fb.getBoundingClientRect(),ar=r.width*r.height+1;if(ar>ba){ba=ar;best=fb}});if(best){best.classList.add('kvs-pinimg');B.classList.add('kvs-pinsec');B.style.setProperty('--kvs-pin-len',(num(ds.pinLength,.6)*100)+'vh');const setTop=()=>{const h=document.querySelector('#header');const hb=h?h.getBoundingClientRect().bottom:0;best.style.setProperty('--kvs-pin-top',Math.max(0,hb)+num(ds.pinPhoto,24)+'px')};setTop();addEventListener('resize',setTop)}}
-    const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B)};
+    const C=B&&ds.pinPhoto!=null&&B.nextElementSibling&&B.nextElementSibling.matches('.page-section')?B.nextElementSibling:null;
+    const place=()=>{if(!B)return;B.classList.toggle('kvs-over',!PH);(PH&&mob())?O.after(B):O.append(B);
+      /* desktop: the Bea section holds still once its bottom reaches the screen, and the next section slides over it */
+      if(C){if(!mob()&&!PH){B.after(C);C.classList.add('kvs-cover');B.classList.add('kvs-hold')}else{C.classList.remove('kvs-cover');B.classList.remove('kvs-hold');(B.parentNode===O?O:B).after(C)}}};
     let HD=null;const head=()=>{HD=null;if(!ds.start||!A)return;const h=A.querySelector('h1,h2,h3');if(!h)return;const r=h.getBoundingClientRect(),l=L.getBoundingClientRect();HD={cx:r.left-l.left+r.width/2,cy:r.top-l.top+r.height/2,b:r.bottom-l.top}};
-    const size=()=>{if(!on)return;head();const H=innerHeight;sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
+    const size=()=>{if(!on)return;head();const H=innerHeight;if(B&&C)B.style.setProperty('--kvs-hold-top',Math.min(0,H-B.offsetHeight)+'px');sp.style.height=(H*(REV+N*EACH+(PH?PHOTO:0)))+'px'};
     const hb=()=>{const h=document.querySelector('#header');return h&&/fixed|sticky/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0};
     let st=null,sraf=0;const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),tg=-o.top/H;
       /* glide towards the scroll position so wheel steps don't jump */
