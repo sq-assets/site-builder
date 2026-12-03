@@ -27,3 +27,5 @@ body.sqs-edit-mode-active .kvs-l{display:none}
 .kvs-hl svg{position:absolute;overflow:visible;fill:none;stroke:var(--g);stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 24px var(--g)) drop-shadow(0 0 8px var(--g))}
 @media(min-width:768px){.kvs-pinimg{position:-webkit-sticky!important;position:sticky!important;top:var(--kvs-pin-top,100px);z-index:2}}
 body.sqs-edit-mode-active .kvs-pinimg{position:relative!important;top:auto}
+@media(min-width:768px){.kvs-pinsec{padding-bottom:var(--kvs-pin-len,60vh)!important}}
+body.sqs-edit-mode-active .kvs-pinsec{padding-bottom:revert!important}
