@@ -1,12 +1,12 @@
 /* Kill Vanilla Studio scroll story (homepage):
    1. the section above (your headline) fills the screen with a small glowing heart (placed where the Code Block sits)
    2. scrolling grows the heart until your first effect fills the screen
-   3. more effects crossfade in, one after another
+   3. each effect shrinks away (like minimising a window) to reveal the next one underneath, with its title
    4. your photo fills the screen
    5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
    Code Block in its own section, between the headline and the Bea section:
    <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
-   Optional: data-side (right, or left: which half the photo settles in), data-each (screens per effect, 1), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30) */
+   Optional: data-side (right, or left: which half the photo settles in), data-each (screens per effect, 1), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30), data-titles="off" */
 (()=>{
   const m=document.querySelector('.kv-story');if(!m)return;
   const ds=m.dataset,S=m.closest('.page-section');if(!S)return;
@@ -25,7 +25,7 @@
     const O=document.createElement('div');O.className='kvs-o';
     const L=document.createElement('div');L.className='kvs-l';
     const E=document.createElement('div');E.className='kvs-e';
-    const imgs=list.map((it,i)=>{const im=new Image();im.src=it.src;im.alt=it.title||'';im.decoding='async';if(i>1)im.loading='lazy';E.append(im);return im});
+    const imgs=list.map((it,i)=>{const w=document.createElement('div');w.className='kvs-i';const im=new Image();im.src=it.src;im.alt=it.title||'';im.decoding='async';if(i>1)im.loading='lazy';w.append(im);if(ds.titles!=='off'&&it.title){const c=document.createElement('span');c.className='kvs-t';c.textContent=it.title;w.append(c)}E.append(w);return w});
     const P=document.createElement('div');P.className='kvs-p';const pi=new Image();pi.src=ds.photo||'';pi.alt=ds.photoAlt||'';P.append(pi);
     const G=document.createElement('div');G.className='kvs-g';G.style.setProperty('--g',GLOW);G.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
     const sp=document.createElement('div');sp.className='kvs-sp';
@@ -48,17 +48,19 @@
         G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(pr>.8?(1-pr)/.2:1)}
       else{E.style.webkitMaskImage=E.style.maskImage='none';G.style.opacity=0}
       if(A)A.style.opacity=pr<1?1:0;
-      /* 3: effects crossfade one after another */
-      const te=(t-REV)/EACH;
-      imgs.forEach((im,i)=>{im.style.zIndex=i+1;im.style.opacity=i===0?1:clamp((te-(i-1)-.75)/.25)});
-      /* 4: the photo fades in full screen */
-      const tp=t-REV-N*EACH,pin=clamp((tp+.25*EACH)/(.25*EACH));
+      /* 3: each effect holds, then shrinks away to reveal the next one underneath */
+      const te=(t-REV)/EACH,ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+      imgs.forEach((w,i)=>{const q=ez(clamp((te-i-.45)/.55)),sc=1-q*.88;w.style.zIndex=N-i;
+        w.style.transform=q?'translateY('+(q*H*.22).toFixed(1)+'px) scale('+sc.toFixed(4)+')':'';w.style.borderRadius=q?(R/sc*q).toFixed(1)+'px':'';
+        w.style.opacity=q>.7?(1-q)/.3:1;w.classList.toggle('kvs-min',q>0)});
+      /* 4: your photo sits under the last effect, full screen */
+      const tp=t-REV-N*EACH,pin=te>N-.55?1:0;
       /* 5: then shrinks to the left half while the next section comes up */
       const sp1=clamp((tp-PHOTO)/1);const ks=sp1<.5?2*sp1*sp1:1-Math.pow(-2*sp1+2,2)/2;
       const top=hb()+GAP;let L1,T1,W1,H1;
       if(mob()){W1=W-GAP*2;H1=Math.min(H*.55,H-top-GAP);L1=GAP;T1=top}else{W1=W/2-GAP*1.5;H1=H-top-GAP;L1=(ds.side||'right')==='left'?GAP:W/2+GAP/2;T1=top}
       P.style.opacity=pin;P.style.left=(L1*ks)+'px';P.style.top=(T1*ks)+'px';P.style.width=(W+(W1-W)*ks)+'px';P.style.height=(H+(H1-H)*ks)+'px';P.style.borderRadius=(R*ks)+'px';
-      E.style.opacity=tp>0?Math.max(0,1-pin):1;
+      E.style.opacity=tp>0?0:1;E.style.background=pin?'transparent':'';E.style.zIndex=pin&&tp<=0?5:'';
       L.style.background=sp1>0||pin>=1?'transparent':'';
     };
     let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
