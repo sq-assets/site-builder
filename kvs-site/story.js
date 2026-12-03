@@ -71,7 +71,7 @@
       let cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190);if(HD){cx=HD.cx;cy=ds.start==='under'?HD.b+(ds.size?num(ds.size,0):(mob()?110:150))*.5+24:HD.cy;s0=ds.start==='under'?(ds.size?num(ds.size,150):(mob()?110:150)):num(ds.size,2)}const far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
       const kk=.5-.5*Math.cos(Math.PI*pr),sz=s0*Math.pow(far/s0,kk),hh=sz*.9,y=cy-hh*.46;
       if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
-        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.6?0:pr>.35?Math.max(0,1-(pr-.35)/.25):1)+(sz>W*1.6?';display:none':'')}
+        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.5?0:sz>W*.9?(W*1.5-sz)/(W*.6):1)+(sz>W*1.5?';display:none':'')}
       else{E.style.webkitMaskImage=E.style.maskImage='none'}
       if(A)A.style.opacity=pr<1?1:0;
       /* 3: every next effect opens through a heart on top of the one before */
