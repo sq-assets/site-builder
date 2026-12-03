@@ -1,0 +1,69 @@
+/* Kill Vanilla Studio scroll story (homepage):
+   1. the section above (your headline) fills the screen with a small glowing heart (placed where the Code Block sits)
+   2. scrolling grows the heart until your first effect fills the screen
+   3. more effects crossfade in, one after another
+   4. your photo fills the screen
+   5. it shrinks to the left half (rounded) while the next section ("Hi, I'm Bea") scrolls up beside it
+   Code Block in its own section, between the headline and the Bea section:
+   <div class="kv-story" data-from="/effects-gallery" data-items="Rolodex Gallery, Scatter Moodboard, Scroll Pull Gallery, Infinite Drift & Drag" data-photo="IMAGE URL"></div>
+   Optional: data-each (screens per effect, 1), data-reveal (screens for the heart, 1), data-glow (#E8A6D6), data-radius (30) */
+(()=>{
+  const m=document.querySelector('.kv-story');if(!m)return;
+  const ds=m.dataset,S=m.closest('.page-section');if(!S)return;
+  const A=S.previousElementSibling&&S.previousElementSibling.matches('.page-section')?S.previousElementSibling:null;
+  const B=S.nextElementSibling&&S.nextElementSibling.matches('.page-section')?S.nextElementSibling:null;
+  const num=(v,d)=>{const n=parseFloat(v);return isNaN(n)?d:n},clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+  const EACH=num(ds.each,1),REV=num(ds.reveal,1),PHOTO=.8,R=num(ds.radius,30),GAP=24,GLOW=ds.glow||'#E8A6D6';
+  const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
+  const edit=()=>document.body.classList.contains('sqs-edit-mode-active');
+  const want=(ds.items||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
+  const load=async()=>{let items=[];try{const j=await fetch((ds.from||'/effects-gallery').replace(/\/$/,'')+'?format=json').then(r=>r.json());items=(j.items||[]).filter(i=>i.assetUrl)}catch(e){}
+    if(want.length)items=want.map(w=>items.find(i=>(i.title||'').trim().toLowerCase()===w)).filter(Boolean);return items.map(i=>({src:i.assetUrl,title:i.title}))};
+  load().then(list=>{if(!list.length)return;
+    const N=list.length;
+    /* the layer that holds still on screen: headline underneath, effects through the heart, then the photo */
+    const O=document.createElement('div');O.className='kvs-o';
+    const L=document.createElement('div');L.className='kvs-l';
+    const E=document.createElement('div');E.className='kvs-e';
+    const imgs=list.map((it,i)=>{const im=new Image();im.src=it.src;im.alt=it.title||'';im.decoding='async';if(i>1)im.loading='lazy';E.append(im);return im});
+    const P=document.createElement('div');P.className='kvs-p';const pi=new Image();pi.src=ds.photo||'';pi.alt=ds.photoAlt||'';P.append(pi);
+    const G=document.createElement('div');G.className='kvs-g';G.style.setProperty('--g',GLOW);G.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z"/></svg>';
+    const sp=document.createElement('div');sp.className='kvs-sp';
+    let on=false,mark=null;
+    let BR=null;
+    const setup=()=>{if(on||edit())return;on=true;{const hb=m.closest('.fe-block')||m,r=hb.getBoundingClientRect(),sr=S.getBoundingClientRect();BR=r.width>0?{cx:r.left+r.width/2,cy:r.top-sr.top+r.height/2,s:Math.max(60,Math.min(r.width,r.height/.9))}:null}mark=document.createComment('kv-story');S.before(mark);
+      S.classList.add('kvs-hidden');if(A){L.append(A);A.classList.add('kvs-a')}L.append(E,G,P);O.append(L,sp);if(B)O.append(B);mark.after(O);size();paint()};
+    const teardown=()=>{if(!on)return;on=false;if(A){A.classList.remove('kvs-a');mark.before(A)}S.classList.remove('kvs-hidden');if(B)S.after(B);O.remove();mark.remove()};
+    const mob=()=>innerWidth<768;
+    const size=()=>{if(!on)return;const H=innerHeight;sp.style.height=(H*(REV+N*EACH+PHOTO+1))+'px'};
+    const hb=()=>{const h=document.querySelector('#header');return h&&/fixed|sticky/.test(getComputedStyle(h).position)?h.getBoundingClientRect().bottom:0};
+    const paint=()=>{if(!on)return;const H=innerHeight,W=innerWidth,o=O.getBoundingClientRect(),t=-o.top/H;
+      /* hold the layer on screen (like sticky) until the Bea section has scrolled past */
+      const endHold=mob()?sp.offsetHeight-H:O.offsetHeight-H;L.style.transform='translateY('+clamp(-o.top,0,Math.max(0,endHold)).toFixed(1)+'px)';
+      /* 1-2: the heart grows from where the Code Block sat */
+      const pr=clamp(t/REV),k=pr<.5?4*pr*pr*pr:1-Math.pow(-2*pr+2,3)/2;
+      const cx=BR&&!ds.y?BR.cx:W/2,cy=ds.y?H*num(ds.y,82)/100:BR?BR.cy:H*.82,s0=ds.size?num(ds.size,190):BR?BR.s:(mob()?140:190),far=Math.max(Math.hypot(cx,cy),Math.hypot(W-cx,cy),Math.hypot(cx,H-cy),Math.hypot(W-cx,H-cy))*3.2;
+      const sz=s0+(far-s0)*k,hh=sz*.9,y=cy-hh*.46;
+      if(pr<1){E.style.webkitMaskImage=E.style.maskImage=HEART;E.style.webkitMaskSize=E.style.maskSize=sz+'px '+hh+'px';E.style.webkitMaskPosition=E.style.maskPosition=(cx-sz/2)+'px '+y+'px';
+        G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(pr>.8?(1-pr)/.2:1)}
+      else{E.style.webkitMaskImage=E.style.maskImage='none';G.style.opacity=0}
+      if(A)A.style.opacity=pr<1?1:0;
+      /* 3: effects crossfade one after another */
+      const te=(t-REV)/EACH;
+      imgs.forEach((im,i)=>{im.style.zIndex=i+1;im.style.opacity=i===0?1:clamp((te-(i-1)-.75)/.25)});
+      /* 4: the photo fades in full screen */
+      const tp=t-REV-N*EACH,pin=clamp((tp+.25*EACH)/(.25*EACH));
+      /* 5: then shrinks to the left half while the next section comes up */
+      const sp1=clamp((tp-PHOTO)/1);const ks=sp1<.5?2*sp1*sp1:1-Math.pow(-2*sp1+2,2)/2;
+      const top=hb()+GAP;let L1,T1,W1,H1;
+      if(mob()){W1=W-GAP*2;H1=Math.min(H*.55,H-top-GAP);L1=GAP;T1=top}else{W1=W/2-GAP*1.5;H1=H-top-GAP;L1=GAP;T1=top}
+      P.style.opacity=pin;P.style.left=(L1*ks)+'px';P.style.top=(T1*ks)+'px';P.style.width=(W+(W1-W)*ks)+'px';P.style.height=(H+(H1-H)*ks)+'px';P.style.borderRadius=(R*ks)+'px';
+      E.style.opacity=tp>0?Math.max(0,1-pin):1;
+      L.style.background=sp1>0||pin>=1?'transparent':'';
+    };
+    let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})},{passive:true});
+    addEventListener('resize',()=>{size();paint()});
+    new MutationObserver(()=>{edit()?teardown():setup()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+    setup();
+  });
+})();
