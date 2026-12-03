@@ -196,7 +196,7 @@
     const ti=hd.querySelector('.header-display-desktop .header-title, .header-title');const img=document.querySelector('.sh-img');let light=false;
     if(ti&&img){const a=ti.getBoundingClientRect(),b=img.getBoundingClientRect();light=b.top<a.bottom&&b.bottom>a.top&&b.left<a.left+a.width/2&&b.right>a.left+a.width/2}
     hd.classList.toggle('kv-title-light',light)};
-  let r=0;const go=()=>{if(!r)r=requestAnimationFrame(()=>{r=0;run()})};
+  let r=0;const go=()=>{if(!r)r=requestAnimationFrame(()=>requestAnimationFrame(()=>{r=0;run()}))};
   addEventListener('scroll',go,{passive:true});addEventListener('resize',()=>{HH=0;go()});addEventListener('load',go);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
