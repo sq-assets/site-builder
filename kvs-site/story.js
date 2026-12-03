@@ -74,6 +74,8 @@
         G.style.cssText='left:'+(cx-sz/2)+'px;top:'+y+'px;width:'+sz+'px;height:'+hh+'px;opacity:'+(sz>W*1.5?0:sz>W*.9?(W*1.5-sz)/(W*.6):1)+(sz>W*1.5?';display:none':'')}
       else{E.style.webkitMaskImage=E.style.maskImage='none'}
       if(A)A.style.opacity=pr<1?1:0;
+      {const hd=document.querySelector('#header'),ti=hd&&hd.querySelector('.header-title');if(ti){const r=ti.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
+        let lt=pr>=1||(tx>cx-sz*.3&&tx<cx+sz*.3&&ty>y+hh*.18&&ty<y+hh*.7);if(B&&B.getBoundingClientRect().top<ty)lt=false;hd.classList.toggle('kv-title-light',lt)}}
       /* 3: every next effect opens through a heart on top of the one before */
       const te=(t-REV)/EACH,ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,O0=.45;
       const big=Math.max(Math.hypot(W,H))*3.2,hcx=W/2,hcy=H*.55,s1=mob()?120:170;
@@ -193,8 +195,13 @@
     if(scrollY<end){if(st!=='f'){hd.style.setProperty('position','fixed','important');hd.style.top='0px';st='f'}}
     else{const t=Math.max(0,end)+'px';if(st!=='a'||hd.style.top!==t){hd.style.setProperty('position','absolute','important');hd.style.top=t;st='a'}}
     /* white title while a photo sits behind it */
-    const ti=hd.querySelector('.header-display-desktop .header-title, .header-title');const img=document.querySelector('.sh-img');let light=false;
-    if(ti&&img){const a=ti.getBoundingClientRect(),b=img.getBoundingClientRect();light=b.top<a.bottom&&b.bottom>a.top&&b.left<a.left+a.width/2&&b.right>a.left+a.width/2}
+    const ti=[...hd.querySelectorAll('.header-title')].find(e=>e.offsetWidth);let light=false;
+    if(ti){const a=ti.getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2;
+      const imgs=[...document.querySelectorAll('.sh-img, .section-background img, .section-background video, [class*="scrawl"] [style*="background-image"]')];
+      const hit=e=>{const b=e.getBoundingClientRect();if(!(b.width&&b.left<x&&b.right>x&&b.top<y&&b.bottom>y))return false;let p=e;while(p&&p!==document.body){const c=getComputedStyle(p);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<.3)return false;p=p.parentElement}return true};
+      /* an image counts only if nothing solid sits between it and the title */
+      const blocks=[...document.querySelectorAll('#sections > .page-section, .page-section')];
+      light=imgs.some(e=>{if(!hit(e))return false;const sec=e.closest('.page-section');return !blocks.some(s=>s!==sec&&!s.contains(e)&&!(sec&&sec.contains(s))&&(()=>{const b=s.getBoundingClientRect();return b.top<y&&b.bottom>y&&getComputedStyle(s).position!=='static'&&+getComputedStyle(s).zIndex>(+getComputedStyle(sec||s).zIndex||0)})())})}
     hd.classList.toggle('kv-title-light',light)};
   let r=0;const go=()=>{if(!r)r=requestAnimationFrame(()=>requestAnimationFrame(()=>{r=0;run()}))};
   addEventListener('scroll',go,{passive:true});addEventListener('resize',()=>{HH=0;go()});addEventListener('load',go);
