@@ -17,3 +17,6 @@
 body.sqs-edit-mode-active .kvs-l{display:none}
 .kvs-flash .kvs-i{opacity:0!important}.kvs-flash .kvs-i.on{opacity:1!important}.kvs-flash .kvs-i img{object-fit:cover!important}
 .page-section.kvs-over{position:relative!important;z-index:6}
+.kvs-hl{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+.kvs-hl-p{position:absolute;inset:0;background:#E8A6D6 center/cover no-repeat;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.kvs-hl svg{position:absolute;overflow:visible;fill:none;stroke:var(--g);stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 24px var(--g)) drop-shadow(0 0 8px var(--g))}
