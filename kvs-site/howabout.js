@@ -13,14 +13,14 @@
     list.forEach((it,i)=>{
       const w=document.createElement('div');w.className='kv-ha';
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
-      const side=i%2?1:0,ml=side?40+rnd()*18:rnd()*18;w.style.setProperty('--ml',ml+'%');w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
-      w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');w.style.setProperty('--hs',(130+rnd()*40)+'px');
-      w.innerHTML='<button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><div class="kv-ha-burst"></div></button><div class="kv-ha-msg"><div><p></p></div></div>';
+      const side=i%2?1:0;w.style.setProperty('--f',(side?.62+rnd()*.38:rnd()*.38).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
+      w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(130+rnd()*40).toFixed(0)+'px');
+      w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><div class="kv-ha-burst"></div></button></div><div class="kv-ha-msg"><div><p></p></div></div>';
       w.querySelector('span').textContent=label;w.querySelector('.kv-ha-msg p').innerHTML=it.msg;
       (it.stickers||[]).slice(0,4).forEach((u,k,a)=>{const s=document.createElement('div');s.className='kv-ha-stk';
         const ang=(side?Math.PI:0)+(k-(a.length-1)/2)*0.9+(rnd()-.5)*.5,r=110+rnd()*40;
         s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(Math.sin(ang)*r*.8-10).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;transition-delay:'+(k*.08)+'s';
-        s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.append(s)});
+        s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.querySelector('.kv-ha-hw').append(s)});
       const b=w.querySelector('.kv-ha-btn'),burst=w.querySelector('.kv-ha-burst');
       b.addEventListener('click',()=>{
         const on=!w.classList.contains('on');
