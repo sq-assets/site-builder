@@ -3,7 +3,7 @@
    One blog post per heart: the post title is the message (use the excerpt instead for italics etc.),
    the thumbnail and any images in the post body are stickers that pop out round the heart.
    data-glitter="url1, url2" uses your own glitter images (transparent PNG/GIF) for the burst; data-glitter-size (px, default 22).
-   Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4).
+   Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4, always one fewer than your posts so there's a new message to swap in).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
   const D="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z";
@@ -18,7 +18,7 @@
         s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.querySelector('.kv-ha-hw').append(s)})};
     
     const label=box.dataset.label||'how about?',single=box.dataset.single==='on';box.innerHTML='';
-    const slots=Math.min(list.length,+(box.dataset.slots||4)),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||4)*1000;
+    const slots=Math.max(1,Math.min(list.length,+(box.dataset.slots||Math.min(4,list.length-1)))),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||4)*1000;
     let deck=[],shown=new Set();const draw=()=>{if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
     const order=list.map((_,k)=>k).sort(()=>Math.random()-.5);deck=order.slice(slots);
     order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
