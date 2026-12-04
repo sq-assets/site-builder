@@ -19,7 +19,7 @@
       w.querySelector('span').textContent=label;w.querySelector('.kv-ha-msg p').innerHTML=it.msg;
       (it.stickers||[]).slice(0,4).forEach((u,k,a)=>{const s=document.createElement('div');s.className='kv-ha-stk';
         const ang=(side?Math.PI:0)+(k-(a.length-1)/2)*0.9+(rnd()-.5)*.5,r=110+rnd()*40;
-        s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(-Math.abs(Math.sin(ang))*r*.7-25).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;transition-delay:'+(k*.08)+'s';
+        s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(-Math.abs(Math.sin(ang))*r*.7-25).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;--sd:'+(k*.08)+'s';
         s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.querySelector('.kv-ha-hw').append(s)});
       const b=w.querySelector('.kv-ha-btn'),burst=w.querySelector('.kv-ha-burst');
       const fx=w.querySelector('.kv-ha-fx'),msg=w.querySelector('.kv-ha-msg');w.style.setProperty('--mr',(Math.random()*6-3).toFixed(1)+'deg');
