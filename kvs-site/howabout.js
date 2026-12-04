@@ -3,6 +3,7 @@
    One blog post per heart: the post title is the message (use the excerpt instead for italics etc.),
    the thumbnail and any images in the post body are stickers that pop out round the heart.
    data-glitter="url1, url2" uses your own glitter images (transparent PNG/GIF) for the burst; data-glitter-size (px, default 22).
+   Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
   const D="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z";
@@ -10,18 +11,24 @@
   const img=u=>/\.(gif|webp)$/i.test(u.split('?')[0])?u:u+'?format=500w';
   const rnd=(s=>()=>(s=(s*9301+49297)%233280)/233280)(7);
   const build=(box,list)=>{
+    const fill=(w,it,side)=>{w.querySelector('.kv-ha-msg p').innerHTML=it.msg;w.querySelectorAll('.kv-ha-stk').forEach(s=>s.remove());
+      (it.stickers||[]).slice(0,4).forEach((u,k,a)=>{const s=document.createElement('div');s.className='kv-ha-stk';
+        const ang=(side?Math.PI:0)+(k-(a.length-1)/2)*0.9+(rnd()-.5)*.5,r=110+rnd()*40;
+        s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(-Math.abs(Math.sin(ang))*r*.7-25).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;--sd:'+(k*.08)+'s';
+        s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.querySelector('.kv-ha-hw').append(s)})};
+    
     const label=box.dataset.label||'how about?',single=box.dataset.single==='on';box.innerHTML='';
-    list.forEach((it,i)=>{
+    const slots=Math.min(list.length,+(box.dataset.slots||4)),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||4)*1000;
+    let deck=[],shown=new Set();const draw=()=>{if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
+    const order=list.map((_,k)=>k).sort(()=>Math.random()-.5);deck=order.slice(slots);
+    order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
       const w=document.createElement('div');w.className='kv-ha';
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
       const side=i%2?1:0;w.style.setProperty('--f',(side?.62+rnd()*.38:rnd()*.38).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
       w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(130+rnd()*40).toFixed(0)+'px');
       w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><div class="kv-ha-burst"></div></button><div class="kv-ha-fx"></div></div><div class="kv-ha-msg"><div><p></p></div></div>';
-      w.querySelector('span').textContent=label;w.querySelector('.kv-ha-msg p').innerHTML=it.msg;
-      (it.stickers||[]).slice(0,4).forEach((u,k,a)=>{const s=document.createElement('div');s.className='kv-ha-stk';
-        const ang=(side?Math.PI:0)+(k-(a.length-1)/2)*0.9+(rnd()-.5)*.5,r=110+rnd()*40;
-        s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(-Math.abs(Math.sin(ang))*r*.7-25).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;--sd:'+(k*.08)+'s';
-        s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.querySelector('.kv-ha-hw').append(s)});
+      w.querySelector('span').textContent=label;
+      fill(w,it,side);;
       const b=w.querySelector('.kv-ha-btn'),burst=w.querySelector('.kv-ha-burst');
       const fx=w.querySelector('.kv-ha-fx'),msg=w.querySelector('.kv-ha-msg');w.style.setProperty('--mr',(Math.random()*6-3).toFixed(1)+'deg');
       const boom=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;fx.innerHTML='';const hs=b.offsetWidth,hh=hs*.9,A=(el,k,o)=>el.animate(k,o).onfinish=()=>el.remove();
@@ -43,7 +50,11 @@
         if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}};
       const set=on=>{if(single&&on)box.querySelectorAll('.kv-ha.on').forEach(o=>{o.classList.remove('on');o.querySelector('.kv-ha-btn').setAttribute('aria-expanded','false')});
         w.classList.toggle('on',on);b.setAttribute('aria-expanded',on);
-        if(on){boom();burst.innerHTML=''}else{w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}};
+        clearTimeout(w._t);
+        if(on){boom();burst.innerHTML='';if(relight)w._t=setTimeout(()=>set(false),relight+600)}
+        else{/* the heart relights, usually with a different message behind it */
+          w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
+          if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;setTimeout(()=>{if(!w.classList.contains('on'))fill(w,list[n],side)},560)}}};
       b.addEventListener('click',()=>set(true));msg.addEventListener('click',()=>set(false));
       box.append(w)});
   };
