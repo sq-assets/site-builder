@@ -49,3 +49,7 @@
 .kv-ha.on .kv-ha-msg{transition-delay:.3s}
 .kv-ha.on .kv-ha-msg p{transition-delay:.42s,.42s}
 .kv-ha.on .kv-ha-stk{transition-delay:calc(.55s + var(--sd,0s))}
+/* the opened heart's spot: no overlap with the one above, message where the heart was, burst on top */
+.kv-ha.on{margin-top:10px!important;z-index:7}
+.kv-ha{z-index:1}
+.kv-ha-msg{align-self:flex-start;width:min(100%,320px);margin-left:calc((100% - min(100%,320px)) * var(--f,.5))}
