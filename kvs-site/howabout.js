@@ -6,6 +6,7 @@
    data-burst="URL" plays a real glitter burst (transparent animated WebP, plays once) where the heart explodes; data-burst-scale (x heart size, default 2.4).
    With data-burst, the coded shards and flecks are off (data-extras="on" brings them back).
    data-pop="grow": simple version, the heart glows and jitters on hover, grows on tap and the caption shows underneath (no explosion).
+   data-labels="how about?|what about?" = the questions on the hearts (a new one after each pop).
    Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4, always one fewer than your posts so there's a new message to swap in).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
@@ -21,7 +22,7 @@
         s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(-Math.abs(Math.sin(ang))*r*.7-25).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;--sd:'+(k*.08)+'s';
         s.innerHTML='<img alt="" loading="lazy" src="'+img(u)+'">';w.querySelector('.kv-ha-hw').append(s)})};
     
-    const label=box.dataset.label||'how about?',single=box.dataset.single==='on';box.innerHTML='';
+    const labels=(box.dataset.labels||box.dataset.label||'how about?|what about?').split('|').map(s=>s.trim()).filter(Boolean),label=labels[0],single=box.dataset.single==='on';box.innerHTML='';
     const slots=Math.max(1,Math.min(list.length,+(box.dataset.slots||Math.min(4,list.length-1)))),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||4)*1000;
     let deck=[],shown=new Set();const draw=()=>{if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
     const order=list.map((_,k)=>k).sort(()=>Math.random()-.5);deck=order.slice(slots);
@@ -63,7 +64,12 @@
         w.classList.toggle('on',on);b.setAttribute('aria-expanded',on);
         clearTimeout(w._t);
         if(on){if(box.dataset.pop!=='grow')boom();burst.innerHTML='';if(relight)w._t=setTimeout(()=>set(false),relight+600)}
-        else{/* the heart relights, usually with a different message behind it */
+        else if(box.dataset.pop==='grow'&&!w._popping){/* grow version: the big heart pops and vanishes, then a new heart (new question, new caption) appears */
+          w._popping=1;w.classList.add('on','kv-ha-out');setTimeout(()=>{w.classList.remove('on','kv-ha-out');w._popping=0;
+            const L=labels.length>1?labels.filter(x=>x!==w.querySelector('span').textContent):labels;w.querySelector('span').textContent=L[Math.floor(Math.random()*L.length)];
+            if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;fill(w,list[n],side)}
+            w.classList.remove('relit');void w.offsetWidth;w.classList.add('relit')},420)}
+        else if(!w._popping){/* the heart relights, usually with a different message behind it */
           w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
           if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;setTimeout(()=>{if(!w.classList.contains('on'))fill(w,list[n],side)},560)}}};
       b.addEventListener('click',()=>set(box.dataset.pop==='grow'?!w.classList.contains('on'):true));msg.addEventListener('click',()=>set(false));
