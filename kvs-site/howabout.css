@@ -1,24 +1,26 @@
-/* "How about?" heart buttons: <div class="kv-howabout"> with one <p> per message */
-.kv-howabout{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(28px,4vw,64px);padding:20px 0;--ha-pink:#E8A6D6;--ha-glow:#ED6A5E;--ha-ink:#383838}
+/* "How about?" scattered heart buttons. Code Block: <div class="kv-howabout" data-collection="/how-about"></div> */
+.kv-howabout{position:relative;max-width:900px;margin:0 auto;padding:30px 0 60px;--ha-pink:#E8A6D6;--ha-glow:#ED6A5E;--ha-ink:#383838;overflow-x:clip}
 .kv-howabout>p{display:none}
-.kv-ha{display:flex;flex-direction:column;align-items:center;width:min(300px,100%);text-align:center}
-.kv-ha-btn{position:relative;width:clamp(150px,14vw,190px);aspect-ratio:10/9;border:0;padding:0;background:none;cursor:pointer;color:var(--ha-ink);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.kv-ha{position:relative;width:max-content;max-width:100%;margin-left:var(--ml,0%);margin-top:var(--mt,0px);transform:rotate(var(--rot,0deg));display:flex;flex-direction:column;align-items:center;text-align:center}
+.kv-ha-btn{position:relative;z-index:2;width:var(--hs,150px);aspect-ratio:10/9;border:0;padding:0;background:none;cursor:pointer;color:var(--ha-ink);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .kv-ha-btn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kv-ha-btn path{fill:var(--ha-pink);stroke:var(--ha-ink);stroke-width:1.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ha-glow) 55%,transparent));transition:fill .3s,filter .3s}
-.kv-ha-btn span{position:relative;display:block;padding-bottom:12%;font-size:clamp(13px,1vw,15px);letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
-.kv-ha-btn:hover{transform:scale(1.05)}
-.kv-ha-btn:hover path,.kv-ha.on .kv-ha-btn path{filter:drop-shadow(0 0 14px var(--ha-glow)) drop-shadow(0 0 26px color-mix(in srgb,var(--ha-glow) 60%,transparent))}
-.kv-ha.on .kv-ha-btn path{fill:var(--ha-glow)}
+.kv-ha-btn span{position:relative;display:block;padding-bottom:12%;font-size:12px;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+.kv-ha.on .kv-ha-btn path{fill:var(--ha-glow);filter:drop-shadow(0 0 14px var(--ha-glow)) drop-shadow(0 0 26px color-mix(in srgb,var(--ha-glow) 60%,transparent))}
 .kv-ha.on .kv-ha-btn{color:#fff}
 .kv-ha.pop .kv-ha-btn{animation:kvHaPop .55s cubic-bezier(.3,1.6,.5,1)}
-@keyframes kvHaPop{0%{transform:scale(1)}30%{transform:scale(.82)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes kvHaPop{0%{transform:scale(1)}30%{transform:scale(.8)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
 .kv-ha-burst{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none}
 .kv-ha-burst i{position:absolute;width:14px;height:13px;margin:-6px 0 0 -7px;background:var(--ha-glow);-webkit-mask:var(--ha-heart) center/contain no-repeat;mask:var(--ha-heart) center/contain no-repeat;animation:kvHaBurst .7s ease-out forwards}
 @keyframes kvHaBurst{to{transform:translate(var(--x),var(--y)) scale(.4) rotate(var(--r));opacity:0}}
-.kv-ha-msg{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.4,0,.2,1)}
+.kv-ha-msg{position:relative;z-index:3;display:grid;grid-template-rows:0fr;width:min(78vw,340px);transition:grid-template-rows .5s cubic-bezier(.4,0,.2,1)}
 .kv-ha-msg>div{overflow:hidden}
-.kv-ha-msg p{margin:0;padding-top:18px;opacity:0;transform:translateY(-8px);transition:opacity .4s .1s,transform .4s .1s}
+.kv-ha-msg p{margin:0;padding-top:14px;font-size:clamp(20px,5.6vw,28px);line-height:1.15;opacity:0;transform:translateY(-8px);transition:opacity .4s .1s,transform .4s .1s}
 .kv-ha.on .kv-ha-msg{grid-template-rows:1fr}
 .kv-ha.on .kv-ha-msg p{opacity:1;transform:none}
-@media(max-width:767px){.kv-howabout{flex-direction:column;align-items:center;gap:36px}.kv-ha-btn{width:170px}}
-@media(prefers-reduced-motion:reduce){.kv-ha.pop .kv-ha-btn,.kv-ha-burst i{animation:none}}
+/* stickers that pop out around the heart */
+.kv-ha-stk{position:absolute;z-index:1;left:50%;top:var(--hy,60px);width:var(--sw,110px);margin-left:calc(var(--sw,110px)/-2);pointer-events:none;opacity:0;transform:translate(0,0) scale(.2) rotate(0deg);transition:transform .7s cubic-bezier(.3,1.5,.5,1),opacity .25s}
+.kv-ha-stk img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.15))}
+.kv-ha.on .kv-ha-stk{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1) rotate(var(--sr))}
+@media(min-width:768px){.kv-ha-btn{width:calc(var(--hs,150px)*1.2)}.kv-ha-btn span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.kv-ha.pop .kv-ha-btn,.kv-ha-burst i{animation:none}.kv-ha-stk{transition:opacity .3s}}
