@@ -5,6 +5,7 @@
    data-glitter="url1, url2" uses your own glitter images (transparent PNG/GIF) for the burst; data-glitter-size (px, default 22).
    data-burst="URL" plays a real glitter burst (transparent animated WebP, plays once) where the heart explodes; data-burst-scale (x heart size, default 2.4).
    With data-burst, the coded shards and flecks are off (data-extras="on" brings them back).
+   data-pop="grow": simple version, the heart glows and jitters on hover, grows on tap and the caption shows underneath (no explosion).
    Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4, always one fewer than your posts so there's a new message to swap in).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
@@ -61,7 +62,7 @@
       const set=on=>{if(single&&on)box.querySelectorAll('.kv-ha.on').forEach(o=>{o.classList.remove('on');o.querySelector('.kv-ha-btn').setAttribute('aria-expanded','false')});
         w.classList.toggle('on',on);b.setAttribute('aria-expanded',on);
         clearTimeout(w._t);
-        if(on){boom();burst.innerHTML='';if(relight)w._t=setTimeout(()=>set(false),relight+600)}
+        if(on){if(box.dataset.pop!=='grow')boom();burst.innerHTML='';if(relight)w._t=setTimeout(()=>set(false),relight+600)}
         else{/* the heart relights, usually with a different message behind it */
           w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
           if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;setTimeout(()=>{if(!w.classList.contains('on'))fill(w,list[n],side)},560)}}};
@@ -71,6 +72,7 @@
   document.querySelectorAll('.kv-howabout').forEach(box=>{
     if(box.dataset.ready)return;box.dataset.ready=1;box.style.setProperty('--ha-heart',H);box.style.setProperty('--ha-star','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z"/></svg>')+'")');
     const ps=[...box.querySelectorAll(':scope>p')].map(p=>({msg:p.innerHTML,stickers:[]}));
+    if(box.dataset.pop==='grow')box.classList.add('kv-ha-grow');
     if(box.dataset.burst)setTimeout(()=>{if(+box.dataset.burstFrames>1)(new Image).src=box.dataset.burst;else burstBlob(box)},1200);
     const col=box.dataset.collection;
     if(!col){build(box,ps);return}
