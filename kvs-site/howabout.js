@@ -66,7 +66,7 @@
         else{/* the heart relights, usually with a different message behind it */
           w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
           if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;setTimeout(()=>{if(!w.classList.contains('on'))fill(w,list[n],side)},560)}}};
-      b.addEventListener('click',()=>set(true));msg.addEventListener('click',()=>set(false));
+      b.addEventListener('click',()=>set(box.dataset.pop==='grow'?!w.classList.contains('on'):true));msg.addEventListener('click',()=>set(false));
       box.append(w)});
   };
   document.querySelectorAll('.kv-howabout').forEach(box=>{
