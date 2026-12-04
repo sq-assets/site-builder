@@ -63,13 +63,22 @@
 .kv-ha-sprite{background-repeat:no-repeat;background-position:0 0}
 @keyframes kvHaSprite{to{background-position:var(--end) 0}}
 
-/* simple "grow" version: glow + jitter on hover, heart grows on tap, caption underneath */
+/* simple "grow" version: pink heart glows and jitters; tap and it expands with the caption inside */
+.kv-ha-cap{display:none}
 .kv-ha-grow .kv-ha-btn:hover{animation:kvHaJitter .45s ease-in-out infinite}
 .kv-ha-grow .kv-ha-btn:hover path{filter:drop-shadow(0 0 14px var(--ha-glow)) drop-shadow(0 0 28px color-mix(in srgb,var(--ha-glow) 60%,transparent))}
 @keyframes kvHaJitter{0%,100%{transform:rotate(0) scale(1.04)}25%{transform:rotate(-3deg) scale(1.06)}50%{transform:rotate(2deg) scale(1.03)}75%{transform:rotate(-1.5deg) scale(1.06)}}
-.kv-ha-grow .kv-ha.on .kv-ha-btn{opacity:1;pointer-events:auto;transform:scale(1.3);animation:none}
-.kv-ha-grow .kv-ha.on .kv-ha-msg{margin-top:calc(var(--hs,150px)*.12)}
-.kv-ha-grow .kv-ha.on{margin-top:var(--mt,0px)!important}
-.kv-ha-grow .kv-ha.on+.kv-ha{margin-top:24px!important}
+@media(hover:none){.kv-ha-grow .kv-ha-btn{animation:kvHaJitter 2.4s ease-in-out infinite;animation-delay:calc(var(--f,0)*-2s)}}
+.kv-ha-grow .kv-ha-msg{display:none}
+.kv-ha-grow .kv-ha-hw{transition:margin-left .55s cubic-bezier(.3,1.2,.5,1),transform .55s}
+.kv-ha-grow .kv-ha-btn{transition:width .55s cubic-bezier(.3,1.3,.5,1),transform .35s}
+.kv-ha-grow .kv-ha.on .kv-ha-hw{--big:min(86vw,360px);margin-left:calc((100% - var(--big)) / 2);transform:rotate(calc(var(--rot,0deg) / 3))}
+.kv-ha-grow .kv-ha.on .kv-ha-btn{width:var(--big);opacity:1;pointer-events:auto;transform:none;animation:none;color:var(--ha-ink)}
+.kv-ha-grow .kv-ha.on .kv-ha-btn path{fill:var(--ha-pink);filter:drop-shadow(0 0 16px var(--ha-glow)) drop-shadow(0 0 34px color-mix(in srgb,var(--ha-glow) 55%,transparent))}
+.kv-ha-grow .kv-ha-btn span{transition:opacity .2s}
+.kv-ha-grow .kv-ha.on .kv-ha-btn span{opacity:0}
+.kv-ha-grow .kv-ha-cap{display:flex;position:absolute;left:17%;right:17%;top:14%;bottom:30%;align-items:center;justify-content:center;text-align:center;font-style:normal;font-weight:700;font-size:clamp(16px,4.6vw,21px);line-height:1.12;letter-spacing:-.01em;text-transform:none;color:var(--ha-ink);opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s;pointer-events:none}
+.kv-ha-grow .kv-ha.on .kv-ha-cap{opacity:1;transform:none;transition-delay:.3s}
+.kv-ha-grow .kv-ha.on{margin-top:var(--mt,0px)!important;z-index:7}
+.kv-ha-grow .kv-ha.on+.kv-ha{margin-top:10px!important}
 .kv-ha-grow .kv-ha.pop .kv-ha-btn{animation:none}
-@media(hover:none){.kv-ha-grow .kv-ha-btn{animation:kvHaJitter 2.4s ease-in-out infinite;animation-delay:calc(var(--f,0)*-2s)}.kv-ha-grow .kv-ha.on .kv-ha-btn{animation:none}}

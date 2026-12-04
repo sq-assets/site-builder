@@ -15,7 +15,7 @@
   const BL=new Map();const burstBlob=box=>{const u=box.dataset.burst;if(!BL.has(u))BL.set(u,fetch(u).then(r=>r.ok?r.blob():null).catch(()=>null));return BL.get(u)};
   const rnd=(s=>()=>(s=(s*9301+49297)%233280)/233280)(7);
   const build=(box,list)=>{
-    const fill=(w,it,side)=>{w.querySelector('.kv-ha-msg p').innerHTML=it.msg;w.querySelectorAll('.kv-ha-stk').forEach(s=>s.remove());
+    const fill=(w,it,side)=>{w.querySelector('.kv-ha-msg p').innerHTML=it.msg;const cp=w.querySelector('.kv-ha-cap');if(cp)cp.innerHTML=it.msg;w.querySelectorAll('.kv-ha-stk').forEach(s=>s.remove());
       (it.stickers||[]).slice(0,4).forEach((u,k,a)=>{const s=document.createElement('div');s.className='kv-ha-stk';
         const ang=(side?Math.PI:0)+(k-(a.length-1)/2)*0.9+(rnd()-.5)*.5,r=110+rnd()*40;
         s.style.cssText='--sx:'+(Math.cos(ang)*r).toFixed(0)+'px;--sy:'+(-Math.abs(Math.sin(ang))*r*.7-25).toFixed(0)+'px;--sr:'+(rnd()*36-18).toFixed(0)+'deg;--sw:'+(90+rnd()*40).toFixed(0)+'px;--sd:'+(k*.08)+'s';
@@ -30,7 +30,7 @@
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
       const side=i%2?1:0;w.style.setProperty('--f',(side?.62+rnd()*.38:rnd()*.38).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
       w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(130+rnd()*40).toFixed(0)+'px');
-      w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><div class="kv-ha-burst"></div></button><div class="kv-ha-fx"></div></div><div class="kv-ha-msg"><div><p></p></div></div>';
+      w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><em class="kv-ha-cap"></em><div class="kv-ha-burst"></div></button><div class="kv-ha-fx"></div></div><div class="kv-ha-msg"><div><p></p></div></div>';
       w.querySelector('span').textContent=label;
       fill(w,it,side);;
       const b=w.querySelector('.kv-ha-btn'),burst=w.querySelector('.kv-ha-burst');
