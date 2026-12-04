@@ -2,6 +2,7 @@
    <div class="kv-howabout" data-collection="/how-about"></div>
    One blog post per heart: the post title is the message (use the excerpt instead for italics etc.),
    the thumbnail and any images in the post body are stickers that pop out round the heart.
+   data-glitter="url1, url2" uses your own glitter images (transparent PNG/GIF) for the burst; data-glitter-size (px, default 22).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
   const D="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z";
@@ -33,8 +34,10 @@
           A(f,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+(Math.cos(m)*d*.6)+'px,'+(Math.sin(m)*d*.6-20)+'px) rotate('+rot*.5+'deg)',opacity:1,offset:.45},{transform:'translate('+Math.cos(m)*d+'px,'+(Math.sin(m)*d+120)+'px) rotate('+rot+'deg) scale(.6)',opacity:0}],{duration:900,easing:'cubic-bezier(.15,.7,.4,1)'})}
         /* glitter */
         const C=['#ED6A5E','#E8A6D6','#FFD3EE','#F6C453','#FFFFFF','#FF8FC7'],T=['st','st','ht','dt',''];
-        for(let i=0;i<70;i++){const g=document.createElement('i'),t=T[i%T.length],s=t==='st'?8+Math.random()*10:t==='ht'?8+Math.random()*8:3+Math.random()*5;
-          g.className='kv-ha-gl '+t;g.style.cssText='--s:'+s.toFixed(1)+'px;--c:'+C[i%C.length]+';box-shadow:0 0 6px '+C[i%C.length];fx.append(g);
+        const GL=(box.dataset.glitter||'').split(',').map(s=>s.trim()).filter(Boolean),GS=+(box.dataset.glitterSize||22);
+        for(let i=0;i<70;i++){const g=document.createElement('i'),t=T[i%T.length];let s=t==='st'?8+Math.random()*10:t==='ht'?8+Math.random()*8:3+Math.random()*5;
+          if(GL.length){s=GS*(.5+Math.random()*.9);g.className='kv-ha-gl kv-ha-img';g.style.cssText='--s:'+s.toFixed(1)+'px;background:url("'+GL[i%GL.length]+'") center/contain no-repeat'}
+          else{g.className='kv-ha-gl '+t;g.style.cssText='--s:'+s.toFixed(1)+'px;--c:'+C[i%C.length]+';box-shadow:0 0 6px '+C[i%C.length]}fx.append(g);
           const a=Math.random()*Math.PI*2,v=80+Math.random()*170,x=Math.cos(a)*v,y=Math.sin(a)*v-60,fall=140+Math.random()*160,rot=Math.random()*720-360,dur=1100+Math.random()*900;
           A(g,[{transform:'translate(0,0) rotate(0) scale(.4)',opacity:1},{transform:'translate('+x*.75+'px,'+y*.75+'px) rotate('+rot*.4+'deg) scale(1)',opacity:1,offset:.3},{transform:'translate('+x+'px,'+(y+fall)+'px) rotate('+rot+'deg) scale(.8)',opacity:0}],{duration:dur,easing:'cubic-bezier(.1,.6,.4,1)',delay:Math.random()*80})}
         if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}};
