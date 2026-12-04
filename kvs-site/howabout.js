@@ -4,6 +4,7 @@
    the thumbnail and any images in the post body are stickers that pop out round the heart.
    data-glitter="url1, url2" uses your own glitter images (transparent PNG/GIF) for the burst; data-glitter-size (px, default 22).
    data-burst="URL" plays a real glitter burst (transparent animated WebP, plays once) where the heart explodes; data-burst-scale (x heart size, default 2.4).
+   With data-burst, the coded shards and flecks are off (data-extras="on" brings them back).
    Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4, always one fewer than your posts so there's a new message to swap in).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
@@ -40,6 +41,7 @@
           fx.append(sp);setTimeout(()=>sp.remove(),ms+50)}
         else if(box.dataset.burst){const im=document.createElement('img');im.className='kv-ha-real';im.alt='';const go=u=>{im.src=u;fx.append(im);setTimeout(()=>{im.remove();if(u.startsWith('blob:'))URL.revokeObjectURL(u)},+(box.dataset.burstMs||1500))};const z=hs*(+(box.dataset.burstScale||3));im.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(-z/2)+'px;top:'+(-z/2)+'px';
           burstBlob(box).then(bl=>go(bl?URL.createObjectURL(bl):box.dataset.burst))}
+        if(box.dataset.burst&&box.dataset.extras!=='on'){if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}return}
         const ring=document.createElement('i');ring.className='kv-ha-ring';fx.append(ring);A(ring,[{transform:'scale(1)',opacity:1},{transform:'scale('+(hs/7)+')',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)'});
         /* shards of the heart fly apart */
         const N=7;for(let i=0;i<N;i++){const a0=i/N*360-90,a1=(i+1)/N*360-90,p=(a)=>{const r=a*Math.PI/180;return (50+Math.cos(r)*90).toFixed(1)+'% '+(45+Math.sin(r)*90).toFixed(1)+'%'};
