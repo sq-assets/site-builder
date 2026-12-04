@@ -145,7 +145,10 @@
    its section (or data-heart-photo) into a heart that zooms out to fill the screen, then opens the page (About starts on that photo). */
 (()=>{
   const m=document.querySelector('.kv-story[data-heart-link]');if(!m)return;
-  const ds=m.dataset,to=ds.heartLink.replace(/\/$/,''),glow=ds.glow||'#E8A6D6',ms=parseFloat(ds.heartSpeed)||1200;
+  const ds=m.dataset,to=ds.heartLink.replace(/\/$/,''),glow=ds.glow||'#E8A6D6',touch=matchMedia('(hover:none)').matches,ms=parseFloat(touch&&ds.heartSpeedMobile||ds.heartSpeed)||(touch?800:1200);
+  /* fetch the page ahead of time so it opens straight away */
+  const pre=()=>{if(document.querySelector('link[data-kvs-pre]'))return;const l=document.createElement('link');l.rel='prefetch';l.href=to;l.dataset.kvsPre='1';document.head.append(l)};if('requestIdleCallback' in window)requestIdleCallback(pre,{timeout:3000});else setTimeout(pre,1500);
+  let went=false;const go=h=>{if(!went){went=true;location.href=h}};addEventListener('pageshow',()=>{went=false});
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   let ov=null;const clear=()=>{if(ov){ov.remove();ov=null}};addEventListener('pageshow',clear);
   const pick=a=>{const sec=a.closest('.page-section');if(!sec)return null;let best=null,ba=0;sec.querySelectorAll('img').forEach(i=>{const r=i.getBoundingClientRect(),ar=r.width*r.height;if(ar>ba&&r.width>40){ba=ar;best=i}});return best};
@@ -168,7 +171,7 @@
       const rad=parseFloat(getComputedStyle(img||document.body).borderRadius)||20,t0=performance.now(),ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
       const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),k=ez(q);
         p.style.left=(r.left*(1-k))+'px';p.style.top=(r.top*(1-k))+'px';p.style.width=(r.width+(W-r.width)*k)+'px';p.style.height=(r.height+(H-r.height)*k)+'px';p.style.borderRadius=(rad*(1-k))+'px';
-        if(q<1)requestAnimationFrame(step);else location.href=a.href};
+        if(q>=.55)go(a.href);if(q<1)requestAnimationFrame(step)};
       requestAnimationFrame(step);return}
     /* the About page's opening view (your photo, full screen) shows through a heart that grows from the middle of your picture;
        the picture itself doesn't move */
@@ -177,7 +180,7 @@
     const step=now=>{if(!ov)return;const q=Math.min(1,(now-t0)/ms),z=s0*Math.pow(far/s0,ez(q)),zh=z*.9,x=cx-z/2,y=cy-zh*.5;
       p.style.webkitMaskSize=p.style.maskSize=z+'px '+zh+'px';p.style.webkitMaskPosition=p.style.maskPosition=x+'px '+y+'px';
       g.style.cssText='left:'+x+'px;top:'+y+'px;width:'+z+'px;height:'+zh+'px;opacity:'+(z>W*1.3?0:z>W*.9?(W*1.3-z)/(W*.4):1);
-      if(q<1)requestAnimationFrame(step);else{p.style.webkitMaskImage=p.style.maskImage='none';location.href=a.href}};
+      if(q>=.55)go(a.href);if(q<1)requestAnimationFrame(step);else{p.style.webkitMaskImage=p.style.maskImage='none'}};
     requestAnimationFrame(step);
   },true);
 })();
