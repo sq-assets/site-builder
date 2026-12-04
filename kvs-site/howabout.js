@@ -3,12 +3,14 @@
    One blog post per heart: the post title is the message (use the excerpt instead for italics etc.),
    the thumbnail and any images in the post body are stickers that pop out round the heart.
    data-glitter="url1, url2" uses your own glitter images (transparent PNG/GIF) for the burst; data-glitter-size (px, default 22).
+   data-burst="URL" plays a real glitter burst (transparent animated WebP, plays once) where the heart explodes; data-burst-scale (x heart size, default 2.4).
    Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4, always one fewer than your posts so there's a new message to swap in).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
   const D="M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z";
   const H='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90"><path d="'+D+'"/></svg>')+'")';
   const img=u=>/\.(gif|webp)$/i.test(u.split('?')[0])?u:u+'?format=500w';
+  const BL=new Map();const burstBlob=box=>{const u=box.dataset.burst;if(!BL.has(u))BL.set(u,fetch(u).then(r=>r.ok?r.blob():null).catch(()=>null));return BL.get(u)};
   const rnd=(s=>()=>(s=(s*9301+49297)%233280)/233280)(7);
   const build=(box,list)=>{
     const fill=(w,it,side)=>{w.querySelector('.kv-ha-msg p').innerHTML=it.msg;w.querySelectorAll('.kv-ha-stk').forEach(s=>s.remove());
@@ -32,6 +34,8 @@
       const b=w.querySelector('.kv-ha-btn'),burst=w.querySelector('.kv-ha-burst');
       const fx=w.querySelector('.kv-ha-fx'),msg=w.querySelector('.kv-ha-msg');w.style.setProperty('--mr',(Math.random()*6-3).toFixed(1)+'deg');
       const boom=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;fx.innerHTML='';const hs=b.offsetWidth,hh=hs*.9,A=(el,k,o)=>el.animate(k,o).onfinish=()=>el.remove();
+        if(box.dataset.burst){const im=document.createElement('img');im.className='kv-ha-real';im.alt='';const go=u=>{im.src=u;fx.append(im);setTimeout(()=>{im.remove();if(u.startsWith('blob:'))URL.revokeObjectURL(u)},+(box.dataset.burstMs||1500))};const z=hs*(+(box.dataset.burstScale||2.4));im.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(-z/2)+'px;top:'+(-z/2)+'px';
+          burstBlob(box).then(bl=>go(bl?URL.createObjectURL(bl):box.dataset.burst))}
         const ring=document.createElement('i');ring.className='kv-ha-ring';fx.append(ring);A(ring,[{transform:'scale(1)',opacity:1},{transform:'scale('+(hs/7)+')',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)'});
         /* shards of the heart fly apart */
         const N=7;for(let i=0;i<N;i++){const a0=i/N*360-90,a1=(i+1)/N*360-90,p=(a)=>{const r=a*Math.PI/180;return (50+Math.cos(r)*90).toFixed(1)+'% '+(45+Math.sin(r)*90).toFixed(1)+'%'};
@@ -61,6 +65,7 @@
   document.querySelectorAll('.kv-howabout').forEach(box=>{
     if(box.dataset.ready)return;box.dataset.ready=1;box.style.setProperty('--ha-heart',H);box.style.setProperty('--ha-star','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z"/></svg>')+'")');
     const ps=[...box.querySelectorAll(':scope>p')].map(p=>({msg:p.innerHTML,stickers:[]}));
+    if(box.dataset.burst)setTimeout(()=>burstBlob(box),1500);
     const col=box.dataset.collection;
     if(!col){build(box,ps);return}
     fetch(col.replace(/\/$/,'')+'?format=json').then(r=>r.json()).then(j=>{
