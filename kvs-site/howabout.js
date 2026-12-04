@@ -34,7 +34,11 @@
       const b=w.querySelector('.kv-ha-btn'),burst=w.querySelector('.kv-ha-burst');
       const fx=w.querySelector('.kv-ha-fx'),msg=w.querySelector('.kv-ha-msg');w.style.setProperty('--mr',(Math.random()*6-3).toFixed(1)+'deg');
       const boom=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;fx.innerHTML='';const hs=b.offsetWidth,hh=hs*.9,A=(el,k,o)=>el.animate(k,o).onfinish=()=>el.remove();
-        if(box.dataset.burst){const im=document.createElement('img');im.className='kv-ha-real';im.alt='';const go=u=>{im.src=u;fx.append(im);setTimeout(()=>{im.remove();if(u.startsWith('blob:'))URL.revokeObjectURL(u)},+(box.dataset.burstMs||1500))};const z=hs*(+(box.dataset.burstScale||3));im.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(-z/2)+'px;top:'+(-z/2)+'px';
+        if(box.dataset.burst&&+box.dataset.burstFrames>1){/* sprite sheet: plays the same on every phone (iPhones don't replay animated images reliably) */
+          const n=+box.dataset.burstFrames,ms=+(box.dataset.burstMs||n*55),z=hs*(+(box.dataset.burstScale||3)),sp=document.createElement('div');sp.className='kv-ha-real kv-ha-sprite';
+          sp.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(-z/2)+'px;top:'+(-z/2)+'px;background-image:url("'+box.dataset.burst+'");background-size:'+(n*100)+'% 100%;animation:kvHaSprite '+ms+'ms steps('+n+',end) forwards;--end:'+(n/(n-1)*100).toFixed(3)+'%';
+          fx.append(sp);setTimeout(()=>sp.remove(),ms+50)}
+        else if(box.dataset.burst){const im=document.createElement('img');im.className='kv-ha-real';im.alt='';const go=u=>{im.src=u;fx.append(im);setTimeout(()=>{im.remove();if(u.startsWith('blob:'))URL.revokeObjectURL(u)},+(box.dataset.burstMs||1500))};const z=hs*(+(box.dataset.burstScale||3));im.style.cssText='width:'+z+'px;height:'+z+'px;left:'+(-z/2)+'px;top:'+(-z/2)+'px';
           burstBlob(box).then(bl=>go(bl?URL.createObjectURL(bl):box.dataset.burst))}
         const ring=document.createElement('i');ring.className='kv-ha-ring';fx.append(ring);A(ring,[{transform:'scale(1)',opacity:1},{transform:'scale('+(hs/7)+')',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)'});
         /* shards of the heart fly apart */
@@ -65,7 +69,7 @@
   document.querySelectorAll('.kv-howabout').forEach(box=>{
     if(box.dataset.ready)return;box.dataset.ready=1;box.style.setProperty('--ha-heart',H);box.style.setProperty('--ha-star','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z"/></svg>')+'")');
     const ps=[...box.querySelectorAll(':scope>p')].map(p=>({msg:p.innerHTML,stickers:[]}));
-    if(box.dataset.burst)setTimeout(()=>burstBlob(box),1500);
+    if(box.dataset.burst)setTimeout(()=>{if(+box.dataset.burstFrames>1)(new Image).src=box.dataset.burst;else burstBlob(box)},1200);
     const col=box.dataset.collection;
     if(!col){build(box,ps);return}
     fetch(col.replace(/\/$/,'')+'?format=json').then(r=>r.json()).then(j=>{

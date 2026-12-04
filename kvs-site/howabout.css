@@ -60,3 +60,5 @@
 .kv-ha.relit .kv-ha-btn path{animation:kvHaGlowIn 1.2s ease-out}
 @keyframes kvHaGlowIn{0%,30%{filter:drop-shadow(0 0 22px var(--ha-glow)) drop-shadow(0 0 40px var(--ha-glow))}}
 .kv-ha-real{position:absolute;max-width:none;pointer-events:none;z-index:0}
+.kv-ha-sprite{background-repeat:no-repeat;background-position:0 0}
+@keyframes kvHaSprite{to{background-position:var(--end) 0}}
