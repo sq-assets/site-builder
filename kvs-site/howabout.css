@@ -108,3 +108,6 @@
 .kv-ha-star img{display:block;width:100%;height:100%;object-fit:contain}
 .kv-ha-burst i.kv-ha-star{-webkit-mask:none!important;mask:none!important;background:none!important;animation:none}
 .kv-ha-btn span{width:min-content!important}@media(min-width:768px){.kv-ha{--hs:120px}}
+/* popped stars sit behind the new heart, never on top of it */
+.kv-ha-grow .kv-ha-fx{z-index:1}
+.kv-ha-grow .kv-ha-btn{z-index:3}
