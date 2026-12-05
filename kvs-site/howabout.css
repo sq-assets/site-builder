@@ -92,3 +92,5 @@
 /* stickers sit on top of the hearts, not hidden behind them */
 .kv-ha-stk{z-index:4}
 .kv-ha.on .kv-ha-hw{z-index:8}
+/* opened hearts stay scattered (off-centre and tilted), not lined up in the middle */
+.kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * .7))}

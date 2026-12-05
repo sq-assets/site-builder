@@ -68,6 +68,7 @@
           w._popping=1;w.classList.add('on','kv-ha-out');setTimeout(()=>{w.classList.remove('on','kv-ha-out');w._popping=0;
             const L=labels.length>1?labels.filter(x=>x!==w.querySelector('span').textContent):labels;w.querySelector('span').textContent=L[Math.floor(Math.random()*L.length)];
             if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;fill(w,list[n],side)}
+            /* the new heart lands somewhere new */w.style.setProperty('--f',(side?.55+Math.random()*.45:Math.random()*.45).toFixed(2));w.style.setProperty('--rot',(Math.random()*24-12).toFixed(1)+'deg');if(innerWidth<768)w.style.setProperty('--hs',(125+Math.random()*50).toFixed(0)+'px');
             w.classList.remove('relit');void w.offsetWidth;w.classList.add('relit')},420)}
         else if(!w._popping){/* the heart relights, usually with a different message behind it */
           w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
