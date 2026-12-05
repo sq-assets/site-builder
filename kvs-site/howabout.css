@@ -99,3 +99,4 @@
 /* opened hearts: own size, off to the side, tilted more */
 .kv-ha-grow .kv-ha{--big:min(74vw,340px)}
 .kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * 1.25))}
+.kv-ha-grow .kv-ha-cap{font-size:clamp(14px,calc(var(--big) * .058),21px)}
