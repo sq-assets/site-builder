@@ -30,7 +30,7 @@
     const toPile=(b,it)=>{const mob=innerWidth<768,s=+(box.dataset.keepSize||(mob?112:140)),ph=+(box.dataset.pileHeight||(mob?90:120));
       if(!pile){pile=document.createElement('div');pile.className='kv-ha-pile';box.append(pile)}
       const W=pile.clientWidth||box.clientWidth,k=document.createElement('button');k.type='button';k.className='kv-ha-kept';const r=(Math.random()*30-15).toFixed(1);
-      k.style.cssText='left:'+(Math.random()*Math.max(0,W-s)).toFixed(0)+'px;top:'+(Math.random()*ph).toFixed(0)+'px;width:'+s+'px;--kr:'+r+'deg;z-index:'+(++ktop);
+      const gx=((ktop*.618+.15)%1)*.8+Math.random()*.2;k.style.cssText='left:'+(gx*Math.max(0,W-s)).toFixed(0)+'px;top:'+(Math.random()*ph).toFixed(0)+'px;width:'+s+'px;--kr:'+r+'deg;z-index:'+(++ktop);
       k.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span>'+it.msg+'</span>';pile.append(k);pile.style.height=(ph+s*.9+8)+'px';
       k.addEventListener('click',()=>{k.style.zIndex=++ktop;k.animate([{transform:'rotate('+r+'deg) scale(1)'},{transform:'rotate('+r+'deg) scale(1.12)'},{transform:'rotate('+r+'deg) scale(1)'}],{duration:350,easing:'ease-out'})});
       const a=b.getBoundingClientRect(),c=k.getBoundingClientRect();
