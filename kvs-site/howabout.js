@@ -39,10 +39,10 @@
       const a=b.getBoundingClientRect(),c=k.getBoundingClientRect();
       k.animate([{transform:'translate('+(a.left+a.width/2-c.left-c.width/2).toFixed(0)+'px,'+(a.top+a.height/2-c.top-c.height/2).toFixed(0)+'px) scale('+(a.width/c.width).toFixed(2)+') rotate(0deg)'},{transform:'translate(0,0) scale(1) rotate('+r+'deg)'}],{duration:700,easing:'cubic-bezier(.3,1.2,.5,1)'})};
     const order=list.map((_,k)=>k).sort(()=>Math.random()-.5);deck=order.slice(slots);
-    order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
+    const SPOT=[...Array(slots).keys()].sort(()=>Math.random()-.5);order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
       const w=document.createElement('div');w.className='kv-ha';
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
-      const side=i%2?1:0;w.style.setProperty('--f',Math.random().toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
+      const side=i%2?1:0;w.style.setProperty('--f',Math.min(1,(SPOT[i]+Math.random()*.9)/slots).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
       w.style.setProperty('--mt',(i?-(5+Math.random()*60):0).toFixed(0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(Math.random()<.4?46+Math.random()*20:68+Math.random()*44).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');
       w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><em class="kv-ha-cap"></em><div class="kv-ha-burst"></div></button><div class="kv-ha-fx"></div></div><div class="kv-ha-msg"><div><p></p></div></div>';
       w.querySelector('span').textContent=label;
