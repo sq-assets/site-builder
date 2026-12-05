@@ -25,7 +25,16 @@
     
     const labels=(box.dataset.labels||box.dataset.label||'how about?|what about?').split('|').map(s=>s.trim()).filter(Boolean),label=labels[0],single=box.dataset.single==='on';box.innerHTML='';
     const slots=Math.max(1,Math.min(list.length,+(box.dataset.slots||Math.min(4,list.length-1)))),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||(box.dataset.pop==='grow'?2.6:4))*1000;
-    let deck=[],shown=new Set();const draw=()=>{if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
+    let deck=[],shown=new Set(),kept=new Set(),pile=null,ktop=0;const keep=box.dataset.keep==='on';const draw=()=>{deck=deck.filter(k=>!kept.has(k));if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)&&!kept.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
+    /* keep mode: an opened heart shrinks down into a pile under the hearts, so every reason stays on screen, layered */
+    const toPile=(b,it)=>{const mob=innerWidth<768,s=+(box.dataset.keepSize||(mob?112:140)),ph=+(box.dataset.pileHeight||(mob?90:120));
+      if(!pile){pile=document.createElement('div');pile.className='kv-ha-pile';box.append(pile)}
+      const W=pile.clientWidth||box.clientWidth,k=document.createElement('button');k.type='button';k.className='kv-ha-kept';const r=(Math.random()*30-15).toFixed(1);
+      k.style.cssText='left:'+(Math.random()*Math.max(0,W-s)).toFixed(0)+'px;top:'+(Math.random()*ph).toFixed(0)+'px;width:'+s+'px;--kr:'+r+'deg;z-index:'+(++ktop);
+      k.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span>'+it.msg+'</span>';pile.append(k);pile.style.height=(ph+s*.9+8)+'px';
+      k.addEventListener('click',()=>{k.style.zIndex=++ktop;k.animate([{transform:'rotate('+r+'deg) scale(1)'},{transform:'rotate('+r+'deg) scale(1.12)'},{transform:'rotate('+r+'deg) scale(1)'}],{duration:350,easing:'ease-out'})});
+      const a=b.getBoundingClientRect(),c=k.getBoundingClientRect();
+      k.animate([{transform:'translate('+(a.left+a.width/2-c.left-c.width/2).toFixed(0)+'px,'+(a.top+a.height/2-c.top-c.height/2).toFixed(0)+'px) scale('+(a.width/c.width).toFixed(2)+') rotate(0deg)'},{transform:'translate(0,0) scale(1) rotate('+r+'deg)'}],{duration:700,easing:'cubic-bezier(.3,1.2,.5,1)'})};
     const order=list.map((_,k)=>k).sort(()=>Math.random()-.5);deck=order.slice(slots);
     order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
       const w=document.createElement('div');w.className='kv-ha';
@@ -66,15 +75,15 @@
         clearTimeout(w._t);
         if(on){if(box.dataset.pop!=='grow')boom();burst.innerHTML='';if(relight)w._t=setTimeout(()=>set(false),relight+600)}
         else if(box.dataset.pop==='grow'&&!w._popping){/* grow version: the big heart pops and vanishes, then a new heart (new question, new caption) appears */
-          w._popping=1;w.style.setProperty('--dx',(w._dir||(side?1:-1))*60+'px');w._dir=0;w.classList.add('on','kv-ha-out');
+          w._popping=1;if(keep){kept.add(cur);toPile(b,list[cur]);w.classList.add('kv-ha-keepout')}w.style.setProperty('--dx',(w._dir||(side?1:-1))*60+'px');w._dir=0;w.classList.add('on','kv-ha-out');
           {const big=b.offsetWidth,bx=document.createElement('div');bx.className='kv-ha-burst kv-ha-pophearts';fx.append(bx);/* stars (like the timeline stars): coral and pink with a thin dark outline, spring out, twinkle and fade */
             const STI=(box.dataset.stars||'').split(',').map(x=>x.trim()).filter(Boolean).sort(()=>Math.random()-.5),SP='M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z',SC=['#ED6A5E','#E8A6D6','#ED6A5E','#F6C453'];
             for(let q=0;q<(STI.length?26:16);q++){const st=document.createElement('i'),s=STI.length?12+Math.random()*16:12+Math.random()*18,ang=q/16*Math.PI*2+Math.random()*.35,v=big*(.6+Math.random()*.55),x=Math.cos(ang)*v,y=Math.sin(ang)*v*.8;
               st.className='kv-ha-star';st.style.cssText='width:'+s.toFixed(0)+'px;height:'+s.toFixed(0)+'px';st.innerHTML=STI.length?'<img alt="" src="'+STI[q%STI.length]+'">':'<svg viewBox="0 0 24 24"><path d="'+SP+'" fill="'+SC[q%SC.length]+'"/></svg>';bx.append(st);
               const rot=Math.random()*300-150,fall=big*(.35+Math.random()*.35);st.animate([{transform:'translate(0,0) scale(.2) rotate(0deg)',opacity:1},{transform:'translate('+x*.9+'px,'+y*.9+'px) scale(1.15) rotate('+rot*.3+'deg)',opacity:1,offset:.18},{transform:'translate('+x+'px,'+(y+fall*.35)+'px) scale(1) rotate('+rot*.6+'deg)',opacity:1,offset:.6},{transform:'translate('+x*1.05+'px,'+(y+fall*.75)+'px) scale(.9) rotate('+rot*.85+'deg)',opacity:.55,offset:.8},{transform:'translate('+x*1.08+'px,'+(y+fall)+'px) scale(.75) rotate('+rot+'deg)',opacity:0}],{duration:1600+Math.random()*600,easing:'cubic-bezier(.2,.8,.4,1)'})}
-            setTimeout(()=>bx.remove(),3100)}setTimeout(()=>{w.classList.remove('on','kv-ha-out');w._popping=0;
+            setTimeout(()=>bx.remove(),3100)}setTimeout(()=>{w.classList.remove('on','kv-ha-out','kv-ha-keepout');w._popping=0;
             const L=labels.length>1?labels.filter(x=>x!==w.querySelector('span').textContent):labels;w.querySelector('span').textContent=L[Math.floor(Math.random()*L.length)];
-            if(list.length>slots){const n=draw();shown.delete(cur);shown.add(n);cur=n;fill(w,list[n],side)}
+            if(list.length>slots||keep){const n=draw();shown.delete(cur);shown.add(n);cur=n;fill(w,list[n],side)}
             /* the new heart lands somewhere new */w.style.setProperty('--f',(side?.55+Math.random()*.45:Math.random()*.45).toFixed(2));w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');if(innerWidth<768)w.style.setProperty('--hs',(70+Math.random()*40).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');
             w.classList.remove('relit');void w.offsetWidth;w.classList.add('relit')},270)}
         else if(!w._popping){/* the heart relights, usually with a different message behind it */
