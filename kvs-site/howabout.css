@@ -125,3 +125,6 @@
 /* opened hearts: soft pink, no glow (unopened ones keep their glow) */
 .kv-ha-grow .kv-ha.on .kv-ha-btn path{fill:var(--ha-open,#f8d1e3)!important;filter:none!important}
 .kv-ha-grow .kv-ha.on .kv-ha-btn svg{filter:none!important}
+
+/* label scales with the heart so small hearts still fit HOW ABOUT */
+@media(max-width:767px){.kv-howabout .kv-ha-btn span{font-size:clamp(7px,calc(var(--hs,100px)*.12),12px)!important;letter-spacing:.1em!important}}
