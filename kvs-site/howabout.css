@@ -95,4 +95,4 @@
 /* opened hearts stay scattered (off-centre and tilted), not lined up in the middle */
 .kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * .7))}
 .kv-ha-grow .kv-ha-burst{z-index:5;top:42%}
-.kv-ha-grow .kv-ha.kv-ha-out .kv-ha-burst i{animation:kvHaBurst .7s cubic-bezier(.2,.8,.3,1) forwards}
+.kv-ha-pophearts{left:0;top:0}.kv-ha-pophearts i{animation:kvHaBurst .75s cubic-bezier(.2,.8,.3,1) forwards}
