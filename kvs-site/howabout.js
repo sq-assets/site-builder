@@ -7,6 +7,7 @@
    With data-burst, the coded shards and flecks are off (data-extras="on" brings them back).
    data-pop="grow": simple version, the heart glows and jitters on hover, grows on tap and the caption shows underneath (no explosion).
    data-labels="how about?|what about?" = the questions on the hearts (a new one after each pop).
+   data-stars="url1, url2": your own star images burst out when a heart pops (instead of the drawn stars).
    Hearts relight after data-relight seconds (default 4, "off" to stay open) with a random new message; data-slots = hearts on screen (default 4, always one fewer than your posts so there's a new message to swap in).
    Without data-collection, <p> lines inside the block are used. data-label changes "how about?". */
 (()=>{
@@ -67,9 +68,9 @@
         else if(box.dataset.pop==='grow'&&!w._popping){/* grow version: the big heart pops and vanishes, then a new heart (new question, new caption) appears */
           w._popping=1;w.style.setProperty('--dx',(w._dir||(side?1:-1))*60+'px');w._dir=0;w.classList.add('on','kv-ha-out');
           {const big=b.offsetWidth,bx=document.createElement('div');bx.className='kv-ha-burst kv-ha-pophearts';fx.append(bx);/* stars (like the timeline stars): coral and pink with a thin dark outline, spring out, twinkle and fade */
-            const SP='M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z',SC=['#ED6A5E','#E8A6D6','#ED6A5E','#F6C453'];
+            const STI=(box.dataset.stars||'').split(',').map(x=>x.trim()).filter(Boolean).sort(()=>Math.random()-.5),SP='M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z',SC=['#ED6A5E','#E8A6D6','#ED6A5E','#F6C453'];
             for(let q=0;q<16;q++){const st=document.createElement('i'),s=12+Math.random()*18,ang=q/16*Math.PI*2+Math.random()*.35,v=big*(.35+Math.random()*.4),x=Math.cos(ang)*v,y=Math.sin(ang)*v*.8;
-              st.className='kv-ha-star';st.style.cssText='width:'+s.toFixed(0)+'px;height:'+s.toFixed(0)+'px';st.innerHTML='<svg viewBox="0 0 24 24"><path d="'+SP+'" fill="'+SC[q%SC.length]+'"/></svg>';bx.append(st);
+              st.className='kv-ha-star';st.style.cssText='width:'+s.toFixed(0)+'px;height:'+s.toFixed(0)+'px';st.innerHTML=STI.length?'<img alt="" src="'+STI[q%STI.length]+'">':'<svg viewBox="0 0 24 24"><path d="'+SP+'" fill="'+SC[q%SC.length]+'"/></svg>';bx.append(st);
               const rot=Math.random()*240-120;st.animate([{transform:'translate(0,0) scale(.2) rotate(0deg)',opacity:1},{transform:'translate('+x*.85+'px,'+y*.85+'px) scale(1.15) rotate('+rot*.5+'deg)',opacity:1,offset:.35},{transform:'translate('+x+'px,'+y+'px) scale(.9) rotate('+rot*.7+'deg)',opacity:1,offset:.6},{transform:'translate('+x*1.05+'px,'+(y+big*.12)+'px) scale(.4) rotate('+rot+'deg)',opacity:0}],{duration:900+Math.random()*350,easing:'cubic-bezier(.2,.9,.3,1.2)'})}
             setTimeout(()=>bx.remove(),1300)}setTimeout(()=>{w.classList.remove('on','kv-ha-out');w._popping=0;
             const L=labels.length>1?labels.filter(x=>x!==w.querySelector('span').textContent):labels;w.querySelector('span').textContent=L[Math.floor(Math.random()*L.length)];
