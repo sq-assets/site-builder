@@ -83,7 +83,7 @@
 .kv-ha-grow .kv-ha.on+.kv-ha{margin-top:10px!important}
 .kv-ha-grow .kv-ha.pop .kv-ha-btn{animation:none}
 .kv-ha-grow .kv-ha.kv-ha-out .kv-ha-btn{animation:kvHaOut .42s cubic-bezier(.4,0,.6,1) forwards}
-@keyframes kvHaOut{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(0);opacity:0}}
+@keyframes kvHaOut{0%{transform:scale(1)}30%{transform:scale(1.14)}55%{transform:translateX(calc(var(--dx,0px)*.3)) scale(1.22);opacity:1}100%{transform:translateX(var(--dx,0px)) scale(1.45) rotate(calc(var(--dx,0px)/6 * 1deg));opacity:0}}
 .kv-ha-grow .kv-ha.kv-ha-out .kv-ha-cap{opacity:0;transition:opacity .15s}
 /* glow on the <svg> itself (iPhones ignore filters on the path), same coral glow as the reviews hearts */
 .kv-ha-btn path,.kv-ha-grow .kv-ha-btn:hover path,.kv-ha.on .kv-ha-btn path,.kv-ha-grow .kv-ha.on .kv-ha-btn path{filter:none!important}
@@ -94,3 +94,5 @@
 .kv-ha.on .kv-ha-hw{z-index:8}
 /* opened hearts stay scattered (off-centre and tilted), not lined up in the middle */
 .kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * .7))}
+.kv-ha-grow .kv-ha-burst{z-index:5;top:42%}
+.kv-ha-grow .kv-ha.kv-ha-out .kv-ha-burst i{animation:kvHaBurst .7s cubic-bezier(.2,.8,.3,1) forwards}
