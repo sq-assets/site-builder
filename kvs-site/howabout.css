@@ -85,3 +85,7 @@
 .kv-ha-grow .kv-ha.kv-ha-out .kv-ha-btn{animation:kvHaOut .42s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes kvHaOut{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(0);opacity:0}}
 .kv-ha-grow .kv-ha.kv-ha-out .kv-ha-cap{opacity:0;transition:opacity .15s}
+/* glow on the <svg> itself (iPhones ignore filters on the path), same coral glow as the reviews hearts */
+.kv-ha-btn path,.kv-ha-grow .kv-ha-btn:hover path,.kv-ha.on .kv-ha-btn path,.kv-ha-grow .kv-ha.on .kv-ha-btn path{filter:none!important}
+.kv-ha-btn svg{filter:drop-shadow(0 0 8.75px var(--ha-glow)) drop-shadow(0 0 20px var(--ha-glow));transition:filter .3s}
+.kv-ha-btn:hover svg,.kv-ha.on .kv-ha-btn svg{filter:drop-shadow(0 0 12px var(--ha-glow)) drop-shadow(0 0 30px var(--ha-glow))}
