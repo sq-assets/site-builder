@@ -135,4 +135,4 @@
 .kv-ha-gridmode>.kv-ha .kv-ha-btn,.kv-ha-gridmode>.kv-ha .kv-ha-msg,.kv-ha-gridmode>.kv-ha .kv-ha-stk{pointer-events:auto}
 .kv-ha-gridmode>.kv-ha.on{z-index:9}
 .kv-ha-gridmode>.kv-ha-pile{position:absolute!important;left:0;right:0;top:var(--gh,360px);margin:0;z-index:1}
-.kv-ha-gridmode{margin-bottom:var(--ph,0px);transition:margin-bottom .5s cubic-bezier(.3,1.2,.5,1)}
+.kv-ha-gridmode.kv-ha-gridmode{height:calc(var(--gh,360px) + var(--ph,0px))!important;transition:height .5s cubic-bezier(.3,1.2,.5,1)}
