@@ -27,7 +27,7 @@
     const slots=Math.max(1,Math.min(list.length,+(box.dataset.slots||Math.min(4,list.length-1)))),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||(box.dataset.pop==='grow'?2.6:4))*1000;
     let deck=[],shown=new Set(),kept=new Set(),pile=null,ktop=0;const keep=box.dataset.keep==='on';const draw=()=>{deck=deck.filter(k=>!kept.has(k));if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)&&!kept.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
     /* keep mode: an opened heart shrinks down into a pile under the hearts, so every reason stays on screen, layered */
-    const toPile=(b,it)=>{const mob=innerWidth<768,base=+(box.dataset.keepSize||(mob?132:165)),len=String(it.msg).replace(/<[^>]+>/g,'').length,s=Math.round(base*Math.min(1.3,Math.max(.92,.85+len/220)));
+    const toPile=(b,it)=>{const mob=innerWidth<768,base=+(box.dataset.keepSize||(mob?114:145)),len=String(it.msg).replace(/<[^>]+>/g,'').length,s=Math.round(base*Math.min(1.3,Math.max(.92,.85+len/220)));
       if(!pile){pile=document.createElement('div');pile.className='kv-ha-pile';box.append(pile)}
       /* relaxed layout: hearts fill the space row by row (brick pattern), only just overlapping, so the reasons add up down the screen */
       const W=pile.clientWidth||box.clientWidth,n=pile.children.length,cols=Math.max(2,Math.floor((W-base*.15)/(base*.78))),row=Math.floor(n/cols),col=n%cols,step=cols>1?(W-base)/(cols-1):0,rh=base*.76,
