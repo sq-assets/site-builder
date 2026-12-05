@@ -82,7 +82,7 @@
 .kv-ha-grow .kv-ha.on{margin-top:var(--mt,0px)!important;z-index:7}
 .kv-ha-grow .kv-ha.on+.kv-ha{margin-top:10px!important}
 .kv-ha-grow .kv-ha.pop .kv-ha-btn{animation:none}
-.kv-ha-grow .kv-ha.kv-ha-out .kv-ha-btn{animation:kvHaOut .42s cubic-bezier(.4,0,.6,1) forwards}
+.kv-ha-grow .kv-ha.kv-ha-out .kv-ha-btn{animation:kvHaOut .26s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes kvHaOut{0%{transform:scale(1)}30%{transform:scale(1.14)}55%{transform:translateX(calc(var(--dx,0px)*.3)) scale(1.22);opacity:1}100%{transform:translateX(var(--dx,0px)) scale(1.45) rotate(calc(var(--dx,0px)/6 * 1deg));opacity:0}}
 .kv-ha-grow .kv-ha.kv-ha-out .kv-ha-cap{opacity:0;transition:opacity .15s}
 /* glow on the <svg> itself (iPhones ignore filters on the path), same coral glow as the reviews hearts */
@@ -95,7 +95,7 @@
 /* opened hearts stay scattered (off-centre and tilted), not lined up in the middle */
 .kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * .7))}
 .kv-ha-grow .kv-ha-burst{z-index:5;top:42%}
-.kv-ha-pophearts{left:0;top:0}.kv-ha-pophearts i{animation:kvHaBurst .75s cubic-bezier(.2,.8,.3,1) forwards}
+.kv-ha-pophearts{left:0;top:0}.kv-ha-pophearts i{animation:kvHaBurst .5s cubic-bezier(.2,.8,.3,1) forwards}
 /* opened hearts: own size, off to the side, tilted more */
 .kv-ha-grow .kv-ha{--big:min(74vw,340px)}
 .kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * 1.25))}
@@ -103,3 +103,4 @@
 /* smaller closed hearts, question on two lines */
 .kv-ha-btn span{width:56%;margin:0 auto;white-space:normal;font-size:11px;line-height:1.15;letter-spacing:.12em}
 @media(min-width:768px){.kv-ha{--hs:150px}.kv-ha-btn span{font-size:12px}}
+.kv-ha-flake{position:absolute;left:0;top:0;margin:-2px 0 0 -2px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:0 0 3px rgba(255,255,255,.9);will-change:transform,opacity}
