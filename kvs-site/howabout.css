@@ -106,3 +106,4 @@
 .kv-ha-flake{position:absolute;left:0;top:0;margin:-2px 0 0 -2px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);box-shadow:0 0 3px rgba(255,255,255,.9);will-change:transform,opacity}
 .kv-ha-star{position:absolute;left:0;top:0;margin:-8px 0 0 -8px;will-change:transform,opacity}.kv-ha-star svg{display:block;width:100%;height:100%;overflow:visible}.kv-ha-star path{stroke:#111;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .kv-ha-star img{display:block;width:100%;height:100%;object-fit:contain}
+.kv-ha-burst i.kv-ha-star{-webkit-mask:none!important;mask:none!important;background:none!important;animation:none}
