@@ -27,14 +27,14 @@
     const slots=Math.max(1,Math.min(list.length,+(box.dataset.slots||Math.min(4,list.length-1)))),relight=box.dataset.relight==='off'?0:(+(box.dataset.relight)||(box.dataset.pop==='grow'?2.6:4))*1000;
     let deck=[],shown=new Set(),kept=new Set(),pile=null,ktop=0;const keep=box.dataset.keep==='on';const draw=()=>{deck=deck.filter(k=>!kept.has(k));if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)&&!kept.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
     /* keep mode: an opened heart shrinks down into a pile under the hearts, so every reason stays on screen, layered */
-    const toPile=(b,it)=>{const mob=innerWidth<768,s=+(box.dataset.keepSize||(mob?138:170));
+    const toPile=(b,it)=>{const mob=innerWidth<768,base=+(box.dataset.keepSize||(mob?132:165)),len=String(it.msg).replace(/<[^>]+>/g,'').length,s=Math.round(base*Math.min(1.3,Math.max(.92,.85+len/220)));
       if(!pile){pile=document.createElement('div');pile.className='kv-ha-pile';box.append(pile)}
       /* relaxed layout: hearts fill the space row by row (brick pattern), only just overlapping, so the reasons add up down the screen */
-      const W=pile.clientWidth||box.clientWidth,n=pile.children.length,cols=Math.max(2,Math.floor((W-s*.15)/(s*.78))),row=Math.floor(n/cols),col=n%cols,step=cols>1?(W-s)/(cols-1):0,rh=s*.74,
-        shift=row%2&&cols>2?step*.5*(col===cols-1?-1:1):0,x=Math.min(W-s,Math.max(0,col*step+shift+(Math.random()*16-8))),y=row*rh+(Math.random()*14-7)+(col%2?s*.12:0);
+      const W=pile.clientWidth||box.clientWidth,n=pile.children.length,cols=Math.max(2,Math.floor((W-base*.15)/(base*.78))),row=Math.floor(n/cols),col=n%cols,step=cols>1?(W-base)/(cols-1):0,rh=base*.76,
+        shift=row%2&&cols>2?step*.5*(col===cols-1?-1:1):0,x=Math.min(W-s,Math.max(0,col*step+shift-(s-base)/2+(Math.random()*16-8))),y=row*rh+(Math.random()*14-7)+(col%2?base*.12:0)-(s-base)*.4;
       const k=document.createElement('button');k.type='button';k.className='kv-ha-kept';const r=(Math.random()*20-10).toFixed(1);
       k.style.cssText='left:'+x.toFixed(0)+'px;top:'+Math.max(0,y).toFixed(0)+'px;width:'+s+'px;--kr:'+r+'deg;z-index:'+(++ktop);
-      k.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span>'+it.msg+'</span>';pile.append(k);pile.style.height=(row*rh+s*.9+s*.12+12).toFixed(0)+'px';
+      k.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span>'+it.msg+'</span>';pile.append(k);pile.style.height=Math.max(parseFloat(pile.style.height)||0,row*rh+base*.12+s*.9-(s-base)*.4+14).toFixed(0)+'px';
       k.addEventListener('click',()=>{k.style.zIndex=++ktop;k.animate([{transform:'rotate('+r+'deg) scale(1)'},{transform:'rotate('+r+'deg) scale(1.12)'},{transform:'rotate('+r+'deg) scale(1)'}],{duration:350,easing:'ease-out'})});
       const a=b.getBoundingClientRect(),c=k.getBoundingClientRect();
       k.animate([{transform:'translate('+(a.left+a.width/2-c.left-c.width/2).toFixed(0)+'px,'+(a.top+a.height/2-c.top-c.height/2).toFixed(0)+'px) scale('+(a.width/c.width).toFixed(2)+') rotate(0deg)'},{transform:'translate(0,0) scale(1) rotate('+r+'deg)'}],{duration:700,easing:'cubic-bezier(.3,1.2,.5,1)'})};
