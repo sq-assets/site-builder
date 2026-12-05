@@ -42,8 +42,8 @@
     order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
       const w=document.createElement('div');w.className='kv-ha';
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
-      const side=i%2?1:0;w.style.setProperty('--f',(side?.62+rnd()*.38:rnd()*.38).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
-      w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(70+Math.random()*40).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');
+      const side=i%2?1:0;w.style.setProperty('--f',Math.random().toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
+      w.style.setProperty('--mt',(i?-(5+Math.random()*60):0).toFixed(0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(Math.random()<.4?46+Math.random()*20:68+Math.random()*44).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');
       w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><em class="kv-ha-cap"></em><div class="kv-ha-burst"></div></button><div class="kv-ha-fx"></div></div><div class="kv-ha-msg"><div><p></p></div></div>';
       w.querySelector('span').textContent=label;
       fill(w,it,side);;
@@ -87,7 +87,7 @@
             setTimeout(()=>bx.remove(),3100)}setTimeout(()=>{w.classList.remove('on','kv-ha-out','kv-ha-keepout');w._popping=0;
             const L=labels.length>1?labels.filter(x=>x!==w.querySelector('span').textContent):labels;w.querySelector('span').textContent=L[Math.floor(Math.random()*L.length)];
             if(list.length>slots||keep){const n=draw();shown.delete(cur);shown.add(n);cur=n;fill(w,list[n],side)}
-            /* the new heart lands somewhere new */w.style.setProperty('--f',(side?.55+Math.random()*.45:Math.random()*.45).toFixed(2));w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');if(innerWidth<768)w.style.setProperty('--hs',(70+Math.random()*40).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');
+            /* the new heart lands somewhere new */w.style.setProperty('--f',Math.random().toFixed(2));w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');if(innerWidth<768)w.style.setProperty('--hs',(Math.random()<.4?46+Math.random()*20:68+Math.random()*44).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');
             w.classList.remove('relit');void w.offsetWidth;w.classList.add('relit')},270)}
         else if(!w._popping){/* the heart relights, usually with a different message behind it */
           w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
