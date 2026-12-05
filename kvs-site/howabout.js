@@ -30,7 +30,7 @@
       const w=document.createElement('div');w.className='kv-ha';
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
       const side=i%2?1:0;w.style.setProperty('--f',(side?.62+rnd()*.38:rnd()*.38).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
-      w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(110+rnd()*80).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+rnd()*18).toFixed(0)+'vw,'+(300+rnd()*80).toFixed(0)+'px)');w.style.setProperty('--rot',(rnd()*28-14).toFixed(1)+'deg');
+      w.style.setProperty('--mt',(i?-(20+rnd()*30):0)+'px');if(innerWidth<768)w.style.setProperty('--hs',(110+Math.random()*80).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');
       w.innerHTML='<div class="kv-ha-hw"><button type="button" class="kv-ha-btn" aria-expanded="false"><svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span></span><em class="kv-ha-cap"></em><div class="kv-ha-burst"></div></button><div class="kv-ha-fx"></div></div><div class="kv-ha-msg"><div><p></p></div></div>';
       w.querySelector('span').textContent=label;
       fill(w,it,side);;
