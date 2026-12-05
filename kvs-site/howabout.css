@@ -100,3 +100,6 @@
 .kv-ha-grow .kv-ha{--big:min(74vw,340px)}
 .kv-ha-grow .kv-ha.on .kv-ha-hw{margin-left:calc((100% - var(--big)) * var(--f,.5));transform:rotate(calc(var(--rot,0deg) * 1.25))}
 .kv-ha-grow .kv-ha-cap{font-size:clamp(14px,calc(var(--big) * .058),21px)}
+/* smaller closed hearts, question on two lines */
+.kv-ha-btn span{width:56%;margin:0 auto;white-space:normal;font-size:11px;line-height:1.15;letter-spacing:.12em}
+@media(min-width:768px){.kv-ha{--hs:150px}.kv-ha-btn span{font-size:12px}}
