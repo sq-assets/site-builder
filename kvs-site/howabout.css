@@ -117,7 +117,11 @@
 .kv-ha-pile{position:relative;width:100%;height:0;transition:height .5s cubic-bezier(.3,1.2,.5,1);margin-top:10px}
 .kv-ha-kept{position:absolute;aspect-ratio:10/9;border:0;padding:0;background:none;cursor:pointer;color:var(--ha-ink);transform:rotate(var(--kr,0deg));-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
 .kv-ha-kept svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.kv-ha-kept path{fill:var(--ha-pink);stroke:var(--ha-ink);stroke-width:1px;vector-effect:non-scaling-stroke}
-.kv-ha-kept span{position:relative;width:60%;margin-top:-10%;font-family:aktiv-grotesk,sans-serif;font-weight:700;font-size:7px;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--ha-ink)}
+.kv-ha-kept path{fill:var(--ha-open,#f8d1e3);stroke:var(--ha-ink);stroke-width:1px;vector-effect:non-scaling-stroke}
+.kv-ha-kept span{position:relative;width:62%;margin-top:-12%;font-family:aktiv-grotesk,sans-serif;font-weight:700;font-size:8px;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--ha-ink)}
 .kv-ha-kept span em,.kv-ha-kept span i{font-style:italic}
 @media(min-width:768px){.kv-ha-kept span{font-size:9px}}
+
+/* opened hearts: soft pink, no glow (unopened ones keep their glow) */
+.kv-ha-grow .kv-ha.on .kv-ha-btn path{fill:var(--ha-open,#f8d1e3)!important;filter:none!important}
+.kv-ha-grow .kv-ha.on .kv-ha-btn svg{filter:none!important}
