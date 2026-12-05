@@ -152,6 +152,11 @@
   const HEART="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88C20 66 2 49 2 28 2 13 13 2 27 2c10 0 18 6 23 14C55 8 63 2 73 2c14 0 25 11 25 26 0 21-18 38-48 60z'/%3E%3C/svg%3E\")";
   let ov=null;const clear=()=>{if(ov){ov.remove();ov=null}};addEventListener('pageshow',clear);
   const pick=a=>{const sec=a.closest('.page-section');if(!sec)return null;let best=null,ba=0;sec.querySelectorAll('img').forEach(i=>{const r=i.getBoundingClientRect(),ar=r.width*r.height;if(ar>ba&&r.width>40){ba=ar;best=i}});return best};
+  /* phones: open on the first tap (iPhones sometimes swallow taps on hover-styled buttons) */
+  {let ts=null;document.addEventListener('touchstart',e=>{const t=e.touches[0];ts={x:t.clientX,y:t.clientY,t:Date.now(),a:e.target.closest&&e.target.closest('a[href]')}},{passive:true,capture:true});
+   document.addEventListener('touchend',e=>{const s=ts;ts=null;if(!s||!s.a||document.body.classList.contains('sqs-edit-mode-active'))return;const t=e.changedTouches[0];if(Math.hypot(t.clientX-s.x,t.clientY-s.y)>12||Date.now()-s.t>600)return;
+     let u;try{u=new URL(s.a.href,location.href)}catch(x){return}if(u.origin!==location.origin||u.pathname.replace(/\/$/,'')!==to||!s.a.closest('#page')||s.a.closest('header'))return;
+     e.preventDefault();s.a.click()},{passive:false,capture:true})}
   document.addEventListener('click',e=>{
     const a=e.target.closest&&e.target.closest('a[href]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||document.body.classList.contains('sqs-edit-mode-active'))return;
     if(!a.closest('#page')||a.closest('header'))return;
