@@ -128,3 +128,10 @@
 
 /* label scales with the heart so small hearts still fit HOW ABOUT */
 @media(max-width:767px){.kv-howabout .kv-ha-btn span{font-size:clamp(7px,calc(var(--hs,100px)*.12),12px)!important;letter-spacing:.1em!important}}
+
+/* grid scatter mode: hearts sit in a fixed-height area; opened hearts collect behind them */
+.kv-ha-gridmode{display:block!important;height:var(--gh,360px);min-height:0!important;padding:0!important;overflow:visible}
+.kv-ha-gridmode>.kv-ha{position:absolute!important;left:0;right:0;margin:0!important;pointer-events:none;z-index:2}
+.kv-ha-gridmode>.kv-ha .kv-ha-btn,.kv-ha-gridmode>.kv-ha .kv-ha-msg,.kv-ha-gridmode>.kv-ha .kv-ha-stk{pointer-events:auto}
+.kv-ha-gridmode>.kv-ha.on{z-index:9}
+.kv-ha-gridmode>.kv-ha-pile{position:absolute!important;inset:0;height:auto!important;margin:0;z-index:1}

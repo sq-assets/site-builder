@@ -28,18 +28,18 @@
     let deck=[],shown=new Set(),kept=new Set(),pile=null,ktop=0;const keep=box.dataset.keep==='on';const draw=()=>{deck=deck.filter(k=>!kept.has(k));if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)&&!kept.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).filter(k=>!shown.has(k)).sort(()=>Math.random()-.5);if(!deck.length)deck=list.map((_,k)=>k).sort(()=>Math.random()-.5);return deck.shift()};
     /* keep mode: an opened heart shrinks down into a pile under the hearts, so every reason stays on screen, layered */
     const toPile=(b,it)=>{const mob=innerWidth<768,base=+(box.dataset.keepSize||(mob?132:165)),len=String(it.msg).replace(/<[^>]+>/g,'').length,s=Math.round(base*Math.min(1.3,Math.max(.92,.85+len/220)));
-      if(!pile){pile=document.createElement('div');pile.className='kv-ha-pile';box.append(pile)}
+      if(!pile){pile=document.createElement('div');pile.className='kv-ha-pile';GRID?box.prepend(pile):box.append(pile)}
       /* relaxed layout: hearts fill the space row by row (brick pattern), only just overlapping, so the reasons add up down the screen */
-      const W=pile.clientWidth||box.clientWidth,n=pile.children.length,cols=Math.max(2,Math.floor((W-base*.15)/(base*.78))),row=Math.floor(n/cols),col=n%cols,step=cols>1?(W-base)/(cols-1):0,rh=base*.76,
+      const W=pile.clientWidth||box.clientWidth,n=pile.children.length,cols=Math.max(2,Math.floor((W-base*.15)/(base*.78))),row=GRID?Math.floor(n/cols)%Math.max(1,Math.floor(((box.clientHeight||400)-s*.9)/(base*.76))+1):Math.floor(n/cols),col=n%cols,step=cols>1?(W-base)/(cols-1):0,rh=base*.76,
         shift=row%2&&cols>2?step*.5*(col===cols-1?-1:1):0,x=Math.min(W-s,Math.max(0,col*step+shift-(s-base)/2+(Math.random()*16-8))),y=row*rh+(Math.random()*14-7)+(col%2?base*.12:0)-(s-base)*.4;
       const k=document.createElement('button');k.type='button';k.className='kv-ha-kept';const r=(Math.random()*20-10).toFixed(1);
       const oc=b.closest('.kv-ha').style.getPropertyValue('--ha-open');k.style.cssText=(oc?'--ha-open:'+oc+';':'')+'left:'+x.toFixed(0)+'px;top:'+Math.max(0,y).toFixed(0)+'px;width:'+s+'px;--kr:'+r+'deg;z-index:'+(++ktop);
-      k.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span>'+it.msg+'</span>';pile.append(k);pile.style.height=Math.max(parseFloat(pile.style.height)||0,row*rh+base*.12+s*.9-(s-base)*.4+14).toFixed(0)+'px';
+      k.innerHTML='<svg viewBox="0 0 100 90" preserveAspectRatio="none"><path d="'+D+'"/></svg><span>'+it.msg+'</span>';pile.append(k);if(!GRID)pile.style.height=Math.max(parseFloat(pile.style.height)||0,row*rh+base*.12+s*.9-(s-base)*.4+14).toFixed(0)+'px';
       k.addEventListener('click',()=>{k.style.zIndex=++ktop;k.animate([{transform:'rotate('+r+'deg) scale(1)'},{transform:'rotate('+r+'deg) scale(1.12)'},{transform:'rotate('+r+'deg) scale(1)'}],{duration:350,easing:'ease-out'})});
       const a=b.getBoundingClientRect(),c=k.getBoundingClientRect();
       k.animate([{transform:'translate('+(a.left+a.width/2-c.left-c.width/2).toFixed(0)+'px,'+(a.top+a.height/2-c.top-c.height/2).toFixed(0)+'px) scale('+(a.width/c.width).toFixed(2)+') rotate(0deg)'},{transform:'translate(0,0) scale(1) rotate('+r+'deg)'}],{duration:700,easing:'cubic-bezier(.3,1.2,.5,1)'})};
     const order=list.map((_,k)=>k).sort(()=>Math.random()-.5);deck=order.slice(slots);
-    const SPOT=(()=>{const h=Math.ceil(slots/2),L=[...Array(h).keys()].sort(()=>Math.random()-.5),R=[...Array(slots-h).keys()].map(k=>k+h).sort(()=>Math.random()-.5),o=[],a=Math.random()<.5;for(let k=0;k<slots;k++){const s=(k%2===0)===a?L:R;o.push((s.length?s:(s===L?R:L)).shift())}return o})();order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
+    const GRID=box.dataset.scatter==='grid',GC=innerWidth<768?3:5,gf=c=>Math.min(1,Math.max(0,(c+.08+Math.random()*.84)/GC*1.1-.05));const SPOT=(()=>{const h=Math.ceil(slots/2),L=[...Array(h).keys()].sort(()=>Math.random()-.5),R=[...Array(slots-h).keys()].map(k=>k+h).sort(()=>Math.random()-.5),o=[],a=Math.random()<.5;for(let k=0;k<slots;k++){const s=(k%2===0)===a?L:R;o.push((s.length?s:(s===L?R:L)).shift())}return o})();order.slice(0,slots).forEach((idx,i)=>{const it=list[idx];shown.add(idx);let cur=idx;
       const w=document.createElement('div');w.className='kv-ha';
       /* scatter: zigzag across the width, tilted, slightly overlapping the one above */
       const side=i%2?1:0;w.style.setProperty('--f',Math.min(1,(SPOT[i]+Math.random()*.9)/slots).toFixed(2));w.style.setProperty('--rot',(rnd()*20-10).toFixed(1)+'deg');
@@ -87,7 +87,7 @@
             setTimeout(()=>bx.remove(),3100)}setTimeout(()=>{w.classList.remove('on','kv-ha-out','kv-ha-keepout');w._popping=0;
             const L=labels.length>1?labels.filter(x=>x!==w.querySelector('span').textContent):labels;w.querySelector('span').textContent=L[Math.floor(Math.random()*L.length)];
             if(list.length>slots||keep){const n=draw();shown.delete(cur);shown.add(n);cur=n;fill(w,list[n],side)}
-            /* the new heart lands somewhere new */w.style.setProperty('--f',Math.random().toFixed(2));w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');if(innerWidth<768)w.style.setProperty('--hs',(Math.random()<.4?46+Math.random()*20:68+Math.random()*44).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');
+            /* the new heart lands somewhere new */w.style.setProperty('--f',(GRID&&w._col!=null?gf(w._col):Math.random()).toFixed(2));w.style.setProperty('--rot',(Math.random()*28-14).toFixed(1)+'deg');if(innerWidth<768)w.style.setProperty('--hs',(Math.random()<.4?46+Math.random()*20:68+Math.random()*44).toFixed(0)+'px');w.style.setProperty('--big','min('+(64+Math.random()*18).toFixed(0)+'vw,'+(300+Math.random()*80).toFixed(0)+'px)');
             w.classList.remove('relit');void w.offsetWidth;w.classList.add('relit')},270)}
         else if(!w._popping){/* the heart relights, usually with a different message behind it */
           w.classList.remove('pop','relit');void w.offsetWidth;w.classList.add('relit');
@@ -97,6 +97,10 @@
         b.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40){w._dir=dx>0?1:-1;w._swiped=Date.now();set(false)}},{passive:true});
         b.addEventListener('click',e=>{if(w._swiped&&Date.now()-w._swiped<500)e.stopImmediatePropagation()},true)}msg.addEventListener('click',()=>set(false));
       box.append(w)});
+    /* grid scatter: about GC hearts per row, each dropped somewhere random inside its own cell, so it looks scattered but even */
+    if(GRID){box.classList.add('kv-ha-gridmode');const ws=[...box.querySelectorAll(':scope>.kv-ha')],rh=innerWidth<768?112:150,rows=Math.ceil(ws.length/GC);
+      ws.forEach((w,i)=>{const r=Math.floor(i/GC),c=(i%GC+(r%2?1:0))%GC;w._col=c;w.style.setProperty('--f',gf(c).toFixed(2));w.style.top=(r*rh+Math.random()*rh*.3).toFixed(0)+'px'});
+      box.style.setProperty('--gh',(rows*rh+rh*.55).toFixed(0)+'px')}
   };
   document.querySelectorAll('.kv-howabout').forEach(box=>{
     if(box.dataset.ready)return;box.dataset.ready=1;box.style.setProperty('--ha-heart',H);box.style.setProperty('--ha-star','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z"/></svg>')+'")');
