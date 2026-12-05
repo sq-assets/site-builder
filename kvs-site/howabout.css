@@ -89,3 +89,6 @@
 .kv-ha-btn path,.kv-ha-grow .kv-ha-btn:hover path,.kv-ha.on .kv-ha-btn path,.kv-ha-grow .kv-ha.on .kv-ha-btn path{filter:none!important}
 .kv-ha-btn svg{filter:drop-shadow(0 0 8.75px var(--ha-glow)) drop-shadow(0 0 20px var(--ha-glow));transition:filter .3s}
 .kv-ha-btn:hover svg,.kv-ha.on .kv-ha-btn svg{filter:drop-shadow(0 0 12px var(--ha-glow)) drop-shadow(0 0 30px var(--ha-glow))}
+/* stickers sit on top of the hearts, not hidden behind them */
+.kv-ha-stk{z-index:4}
+.kv-ha.on .kv-ha-hw{z-index:8}
